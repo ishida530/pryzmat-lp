@@ -17,7 +17,6 @@ export const COMPANY = {
   phone: "+48503397360",
   phoneDisplay: "+48 503 397 360",
   email: "biuro@marzdom.pl",
-  formEmail: "kontakt@marzdom.pl",
   // Adres używany w canonical, sitemap i podglądach linków. Zmiana domeny = NEXT_PUBLIC_SITE_URL na Vercelu.
   website: (process.env.NEXT_PUBLIC_SITE_URL || "https://www.marzdom.pl").replace(/\/+$/, ""),
   hours: {
