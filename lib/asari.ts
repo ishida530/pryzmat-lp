@@ -19,7 +19,10 @@ const delay = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 async function asariPost<T>(
   path: string,
   queryParams?: Record<string, string>,
-  retries = 1
+  retries = 1,
+  // Domyślnie no-store (sync musi widzieć świeże dane). Strony ISR podają tu `next.revalidate`,
+  // bo fetch no-store przy generowaniu statycznym wymusza render dynamiczny (DYNAMIC_SERVER_USAGE).
+  cacheInit: Pick<RequestInit, "cache" | "next"> = { cache: "no-store" }
 ): Promise<T> {
   const url = new URL(`${BASE_URL}${path}`);
   if (queryParams) {
@@ -33,13 +36,13 @@ async function asariPost<T>(
     method: "POST",
     headers: buildHeaders(),
     body,
-    cache: "no-store",
+    ...cacheInit,
   });
 
   if (res.status === 429 && retries > 0) {
     console.warn(`[ASARI] 429 rate limit on ${path}, retrying in 5s…`);
     await delay(5_000);
-    return asariPost<T>(path, queryParams, retries - 1);
+    return asariPost<T>(path, queryParams, retries - 1, cacheInit);
   }
 
   if (!res.ok) throw new Error(`Asari ${res.status} ${res.statusText} — ${path}`);
@@ -332,7 +335,11 @@ const _fetchListing = unstable_cache(
 
 // Users / agents list.
 const _fetchUsers = unstable_cache(
-  () => asariPost<AsariUser[]>("/user/list", { active: "1", start: "0", limit: "200" }),
+  // Lista agentów dla /zespol (ISR, revalidate 3600) — fetch z revalidate, nie no-store.
+  () =>
+    asariPost<AsariUser[]>("/user/list", { active: "1", start: "0", limit: "200" }, 1, {
+      next: { revalidate: 3600, tags: ["users"] },
+    }),
   ["asari-users"],
   { revalidate: 3600, tags: ["users"] }
 );

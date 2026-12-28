@@ -27,6 +27,8 @@ async function loadTeam(): Promise<AsariUser[]> {
   try {
     return (await getUsers()) ?? [];
   } catch (err) {
+    // Sygnały Next (np. render dynamiczny) muszą przejść dalej, to nie jest awaria ASARI.
+    if ((err as { digest?: string } | null)?.digest === "DYNAMIC_SERVER_USAGE") throw err;
     console.error("[ASARI] getUsers failed:", err);
     if (process.env.NEXT_PHASE === "phase-production-build") return [];
     throw err;

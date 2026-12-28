@@ -155,8 +155,7 @@ export function Hero() {
 
           {/* ── Right column: 2/5 — lead card ── */}
           <div
-            className="lg:col-span-2 order-2 lg:order-2 animate-fade-in"
-            style={{ animationDelay: "300ms" }}
+            className="lg:col-span-2 order-2 lg:order-2 animate-rise-in"
           >
             {/* FAZA 3: Replace this card with AI chatbot widget */}
             <div className="bg-white rounded-2xl shadow-2xl p-7 lg:p-8">
