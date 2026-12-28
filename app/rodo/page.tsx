@@ -66,10 +66,26 @@ const sections = [
             archiwizacja) — na podstawie art. 6 ust. 1 lit. c RODO.
           </li>
           <li>
+            <strong>Porządkowanie zgłoszeń i pomiar czasu odpowiedzi</strong>{" "}
+            (np. oznaczenie pilności zgłoszenia, zapis momentu pierwszego
+            kontaktu) — na podstawie art. 6 ust. 1 lit. f RODO (prawnie
+            uzasadniony interes administratora w sprawnej obsłudze zapytań).
+            Możesz wnieść sprzeciw (pkt 6).
+          </li>
+          <li>
             <strong>Marketing własnych usług</strong> — na podstawie art. 6 ust.
             1 lit. f RODO (prawnie uzasadniony interes), wyłącznie wobec
             dotychczasowych klientów, lub na podstawie udzielonej zgody (lit. a
             RODO).
+          </li>
+          <li>
+            <strong>Informacje o zmianach w planie gminy i na rynku działek
+            (SMS lub e-mail)</strong> — tylko gdy w formularzu „Sprawdź swoją
+            działkę” zaznaczysz nieobowiązkową zgodę marketingową. Podstawa:
+            art. 6 ust. 1 lit. a RODO (zgoda) oraz zgoda na kontakt
+            telefoniczny i e-mailowy w celach marketingowych. Zgodę możesz
+            wycofać w każdej chwili (e-mail, telefon, odpowiedź na wiadomość).
+            Brak zgody nie wpływa na obsługę zgłoszenia.
           </li>
         </ul>
       </>
@@ -87,6 +103,12 @@ const sections = [
           <li>treść wiadomości / opis potrzeby.</li>
         </ul>
         <p className="mt-3">
+          W formularzu „Sprawdź swoją działkę” dodatkowo: gminę i oznaczenie
+          działki (miejscowość, numer), identyfikator działki z rejestru GUGiK,
+          to, co planujesz zrobić z działką, uwagi oraz informację, czy
+          wyrażasz zgodę marketingową.
+        </p>
+        <p className="mt-3">
           W ramach realizacji umowy pośrednictwa możemy przetwarzać dodatkowo:
           dane adresowe nieruchomości, informacje o stanie prawnym nieruchomości,
           dane finansowe niezbędne do przeprowadzenia transakcji.
@@ -101,9 +123,15 @@ const sections = [
         Twoje dane mogą być przekazywane:
         <ul className="list-disc list-inside mt-2 space-y-1">
           <li>
-            podmiotom świadczącym usługi na nasze zlecenie (np. obsługa IT,
-            hosting, oprogramowanie CRM) — wyłącznie w zakresie niezbędnym do
-            realizacji usługi, na podstawie umów powierzenia;
+            podmiotom świadczącym usługi na nasze zlecenie — wyłącznie w
+            zakresie niezbędnym do realizacji usługi, na podstawie umów
+            powierzenia:
+            <ul className="list-[circle] list-inside ml-5 mt-1 space-y-1">
+              <li>ASARI CRM — system do obsługi klientów biura (zgłoszenie trafia tam jako kontakt),</li>
+              <li>Vercel — hosting strony i formularzy,</li>
+              <li>Neon — baza danych, w której zapisujemy zgłoszenia,</li>
+              <li>OVH — poczta e-mail, którą wysyłamy zgłoszenia do biura i potwierdzenia;</li>
+            </ul>
           </li>
           <li>
             kancelariom notarialnym i doradcom kredytowym — w zakresie
@@ -125,8 +153,9 @@ const sections = [
       <>
         <ul className="list-disc list-inside space-y-2">
           <li>
-            Dane z formularzy kontaktowych — do 12 miesięcy od ostatniego
-            kontaktu, chyba że doszło do zawarcia umowy.
+            Dane z formularzy kontaktowych — 12 miesięcy od wysłania
+            zgłoszenia, chyba że doszło do zawarcia umowy. Po tym terminie
+            zgłoszenie jest automatycznie usuwane z naszej bazy.
           </li>
           <li>
             Dane związane z umową pośrednictwa — przez okres trwania umowy oraz
@@ -134,7 +163,9 @@ const sections = [
             prawa, np. podatkowe).
           </li>
           <li>
-            Dane przetwarzane na podstawie zgody — do momentu jej wycofania.
+            Dane przetwarzane na podstawie zgody (np. zgody marketingowej z
+            formularza działki) — do momentu jej wycofania, nie dłużej niż
+            przez okres przechowywania zgłoszenia (12 miesięcy).
           </li>
         </ul>
       </>
@@ -245,7 +276,7 @@ export default function RodoPage() {
             Rozporządzenia RODO (UE) 2016/679.
           </p>
           <p className="text-gray-400 mt-2 text-xs">
-            Ostatnia aktualizacja: styczeń 2025
+            Ostatnia aktualizacja: grudzień 2026
           </p>
         </div>
       </section>
