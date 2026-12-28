@@ -385,7 +385,7 @@ async function ListingDetailContent({ offer }: { offer: Offer }) {
                     Email
                   </a>
                   <Link
-                    href={`/kontakt?oferta=${encodeURIComponent(offer.title)}`}
+                    href={`/kontakt?oferta=${encodeURIComponent(offer.title)}&id=${offer.id}`}
                     className="w-full flex items-center justify-center gap-2 bg-gray-100 text-brand-navy px-6 py-3 rounded-lg font-semibold hover:bg-gray-200 transition-colors"
                   >
                     <MessageSquare className="w-5 h-5" />

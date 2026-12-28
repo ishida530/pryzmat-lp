@@ -22,6 +22,18 @@ export const COMPANY = {
   email: "biuro@marzdom.pl",
   // Adres używany w canonical, sitemap i podglądach linków. Zmiana domeny = NEXT_PUBLIC_SITE_URL na Vercelu.
   website: (process.env.NEXT_PUBLIC_SITE_URL || "https://www.marzdom.pl").replace(/\/+$/, ""),
+  // Godziny pracy do wyliczania terminów oddzwonienia w szkicu SMS (0 = niedziela). Zgodne z `hours`.
+  openingHours: {
+    0: [9, 16],
+    1: [9, 20],
+    2: [9, 20],
+    3: [9, 20],
+    4: [9, 20],
+    5: [9, 20],
+    6: [10, 15],
+  } as Record<number, [number, number]>,
+  // Podpis w szkicach SMS (SPEC §1.6). Do zmiany na imię pośrednika, gdy właściciel zdecyduje.
+  leadSignature: "biuro Marzdom",
   hours: {
     weekdays: "Pon–Pt: 9:00–20:00",
     saturday: "Sob: 10:00–15:00",

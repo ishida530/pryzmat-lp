@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useRef, useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -23,6 +23,8 @@ function paramToSzukasz(cel: string | null, wycena: string | null): ContactFormD
 
 export function ContactPageForm() {
   const searchParams = useSearchParams();
+  // Czas od wyświetlenia formularza — pułapka czasowa na boty w /api/kontakt.
+  const mountedAt = useRef(Date.now());
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [serverError, setServerError] = useState("");
@@ -67,7 +69,7 @@ export function ContactPageForm() {
       const res = await fetch("/api/kontakt", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, source: "contact_page" }),
+        body: JSON.stringify({ ...data, source: "contact_page", elapsedMs: Date.now() - mountedAt.current, ofertaId: searchParams.get("id") ?? undefined }),
       });
       if (res.ok) {
         setSubmitted(true);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
@@ -12,6 +12,8 @@ import { COMPANY } from "@/lib/constants";
 // FAZA 3: This card will be replaced by AI chatbot widget
 
 export function Hero() {
+  // Czas od wyświetlenia formularza — pułapka czasowa na boty w /api/kontakt.
+  const mountedAt = useRef(Date.now());
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [serverError, setServerError] = useState("");
@@ -31,7 +33,7 @@ export function Hero() {
       const res = await fetch("/api/kontakt", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, source: "hero_lead" }),
+        body: JSON.stringify({ ...data, source: "hero_lead", elapsedMs: Date.now() - mountedAt.current }),
       });
       if (res.ok) {
         setSubmitted(true);

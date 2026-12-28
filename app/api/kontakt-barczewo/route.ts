@@ -1,3 +1,4 @@
+import { escapeHtml } from "@/lib/leads/escape";
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { COMPANY } from "@/lib/constants";
@@ -11,7 +12,7 @@ const TYP_LABELS: Record<string, string> = {
 };
 
 function buildHtml(body: Record<string, string>): string {
-  const typ = TYP_LABELS[body.typ] ?? body.typ ?? "—";
+  const typ = escapeHtml(TYP_LABELS[body.typ] ?? body.typ ?? "—");
 
   return `
     <div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto">
@@ -31,15 +32,15 @@ function buildHtml(body: Record<string, string>): string {
         <table style="border-collapse:collapse;width:100%;font-size:14px">
           <tr>
             <td style="padding:8px 16px 8px 0;font-weight:600;color:#072b7f;white-space:nowrap;vertical-align:top;width:38%">Imię i nazwisko</td>
-            <td style="padding:8px 0;color:#374151">${body.imie ?? "—"}</td>
+            <td style="padding:8px 0;color:#374151">${escapeHtml(body.imie ?? "—")}</td>
           </tr>
           <tr style="background:#f9f7f3">
             <td style="padding:8px 16px 8px 0;font-weight:600;color:#072b7f;white-space:nowrap;vertical-align:top">Telefon</td>
-            <td style="padding:8px 0;color:#374151">${body.telefon ?? "—"}</td>
+            <td style="padding:8px 0;color:#374151">${escapeHtml(body.telefon ?? "—")}</td>
           </tr>
           <tr>
             <td style="padding:8px 16px 8px 0;font-weight:600;color:#072b7f;white-space:nowrap;vertical-align:top">E-mail</td>
-            <td style="padding:8px 0;color:#374151">${body.email ?? "—"}</td>
+            <td style="padding:8px 0;color:#374151">${escapeHtml(body.email ?? "—")}</td>
           </tr>
           <tr style="background:#f9f7f3">
             <td style="padding:8px 16px 8px 0;font-weight:600;color:#072b7f;white-space:nowrap;vertical-align:top">Typ inwestora</td>
@@ -239,7 +240,7 @@ export async function POST(request: NextRequest) {
                   Dziękujemy za zainteresowanie<br>inwestycją w Barczewie.
                 </p>
                 <p style="margin:16px 0;color:#2d3250;font-size:15px;line-height:1.7;">
-                  Szanowny/a <strong>${body.imie}</strong>,<br><br>
+                  Szanowny/a <strong>${escapeHtml(body.imie)}</strong>,<br><br>
                   otrzymaliśmy Państwa zapytanie. Skontaktujemy się w ciągu 2 godzin
                   w godzinach pracy biura.
                 </p>

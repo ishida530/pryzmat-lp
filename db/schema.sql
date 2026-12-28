@@ -102,3 +102,27 @@ create table if not exists contact_events (
   created_at  timestamptz not null default now()
 );
 create index if not exists contact_events_created_at_idx on contact_events (created_at desc);
+-- ─── Zgłoszenia z formularzy (karta zgłoszenia, docs/SPEC-paszport-dzialki-i-agent-zgloszen.md §1) ───
+-- Dane osobowe: przechowywane do delete_after (3 lata), patrz polityka prywatności.
+create table if not exists leads (
+  id                 uuid        primary key default gen_random_uuid(),
+  created_at         timestamptz not null default now(),
+  source             text        not null default '',
+  page_path          text        not null default '',
+  listing_id         text,
+  name               text        not null default '',
+  phone              text        not null default '',
+  email              text        not null default '',
+  payload            jsonb       not null default '{}',
+  card               jsonb       not null default '{}',
+  priority           text        not null default 'zimny',   -- goracy | cieply | zimny | spam
+  ai_used            boolean     not null default false,
+  asari_customer_id  text,
+  mail_sent          boolean     not null default false,
+  ip_hash            text        not null default '',          -- do limitu zgłoszeń, bez surowego IP
+  contacted_at       timestamptz,
+  outcome            text,                                     -- spotkanie | umowa | brak | nieaktualne
+  delete_after       date        not null default (now() + interval '3 years')::date
+);
+create index if not exists leads_created_at_idx on leads (created_at desc);
+create index if not exists leads_ip_hash_idx on leads (ip_hash, created_at desc);

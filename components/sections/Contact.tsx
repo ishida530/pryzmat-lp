@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Phone, Mail, MapPin, Clock, CheckCircle2 } from "lucide-react";
@@ -11,6 +11,8 @@ import { useInView } from "@/hooks/useInView";
 // FAZA 3: Add AI chat button here
 
 export function Contact() {
+  // Czas od wyświetlenia formularza — pułapka czasowa na boty w /api/kontakt.
+  const mountedAt = useRef(Date.now());
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [serverError, setServerError] = useState("");
@@ -31,7 +33,7 @@ export function Contact() {
       const res = await fetch("/api/kontakt", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, source: "contact_section" }),
+        body: JSON.stringify({ ...data, source: "contact_section", elapsedMs: Date.now() - mountedAt.current }),
       });
       if (res.ok) {
         setSubmitted(true);
