@@ -38,3 +38,29 @@ export const contactFormSchema = z.object({
 });
 
 export type ContactFormData = z.infer<typeof contactFormSchema>;
+
+// Paszport działki (/dzialki/sprawdz) — SPEC §2.4. Wspólny dla formularza i /api/dzialka.
+export const parcelFormSchema = z.object({
+  gmina: z.enum(["Barczewo", "Purda", "Dywity", "Jonkowo", "Gietrzwałd", "Stawiguda", "Olsztyn", "Jeziorany", "inna"], {
+    errorMap: () => ({ message: "Wybierz gminę" }),
+  }),
+  lokalizacja: z
+    .string()
+    .trim()
+    .min(3, "Wpisz miejscowość lub obręb i numer działki")
+    .max(200, "Za długi opis"),
+  plan: z.enum(["sprzedaz", "wartosc", "budowa", "kupno"], {
+    errorMap: () => ({ message: "Wybierz, co planujesz" }),
+  }),
+  telefon: z
+    .string()
+    .min(9, "Podaj poprawny numer telefonu")
+    .regex(phoneRegex, "Podaj poprawny numer telefonu"),
+  imie: z.string().trim().max(60).optional().or(z.literal("")),
+  email: z.string().email("Podaj poprawny adres email").optional().or(z.literal("")),
+  uwagi: z.string().max(500, "Maksymalnie 500 znaków").optional().or(z.literal("")),
+  zgoda: z.literal(true, { errorMap: () => ({ message: "Zaznacz zgodę, żebyśmy mogli oddzwonić" }) }),
+  website: z.string().optional(), // honeypot
+});
+
+export type ParcelFormData = z.infer<typeof parcelFormSchema>;

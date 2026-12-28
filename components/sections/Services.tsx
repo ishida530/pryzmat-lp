@@ -17,6 +17,7 @@ interface Service {
   featured?: boolean;
   badge?: string;
   href?: string;
+  cta?: string;
 }
 
 const services: Service[] = [
@@ -47,8 +48,10 @@ const services: Service[] = [
     Icon: Leaf,
     title: "Działki i grunty",
     description:
-      "Obrót działkami budowlanymi, rolnymi i inwestycyjnymi. Znajdziemy kupca lub idealną parcelę.",
-    href: "/dzialki",
+      "Sprzedajemy działki budowlane, rolne i inwestycyjne. Masz działkę? Sprawdź ją bezpłatnie: dane z rejestru od razu, paszport działki po krótkiej rozmowie.",
+    badge: "Nowość: paszport działki",
+    href: "/dzialki/sprawdz",
+    cta: "Sprawdź swoją działkę →",
   },
   {
     Icon: CreditCard,
@@ -89,7 +92,7 @@ export function Services() {
         {/* Cards grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {services.map(
-            ({ Icon, title, description, featured, badge, href }, index) => {
+            ({ Icon, title, description, featured, badge, href, cta }, index) => {
               const card = (
                 <div
                   className={`relative bg-white rounded-xl p-6 border transition-all duration-200 hover:shadow-lg hover:-translate-y-1 group ${
@@ -134,7 +137,7 @@ export function Services() {
                         featured ? "text-brand-red" : "text-brand-blue"
                       }`}
                     >
-                      Dowiedz się więcej →
+                      {cta ?? "Dowiedz się więcej →"}
                     </p>
                   )}
                 </div>

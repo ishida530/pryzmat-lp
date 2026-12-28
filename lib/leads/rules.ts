@@ -19,6 +19,8 @@ export interface LeadCard {
   propertyType: string | null;
   questions: string[];
   offer: LeadOffer | null;
+  kind?: "paszport"; // zgłoszenie z /dzialki/sprawdz
+  parcelLabel?: string; // np. "Maruny 123/4" — do SMS-a
 }
 
 export const PRIORITY_LABEL: Record<Priority, string> = {
@@ -152,5 +154,55 @@ export function scoreLead(payload: Record<string, string>, offer: LeadOffer | nu
     propertyType,
     questions: questionsFor(intent, propertyType),
     offer,
+  };
+}
+
+// Paszport działki (SPEC §2.3 pkt 3): sprzedaż = GORĄCY, wycena = CIEPŁY, budowa i kupno = ZIMNY.
+export type ParcelPlan = "sprzedaz" | "wartosc" | "budowa" | "kupno";
+
+export const PARCEL_PLAN_LABEL: Record<ParcelPlan, string> = {
+  sprzedaz: "chce sprzedać (do 12 mies.)",
+  wartosc: "sprawdza, ile jest warta",
+  budowa: "chce budować",
+  kupno: "chce ją kupić",
+};
+
+export function scoreParcelLead(plan: ParcelPlan, notes: string, parcelLabel: string): LeadCard {
+  const base = { propertyType: "działka", offer: null, kind: "paszport" as const, parcelLabel };
+  if (plan !== "sprzedaz" && (RE.spamOffer.test(notes) || RE.spamLink.test(notes))) {
+    return { ...base, priority: "spam", intent: "inne", reasons: ["oferta usług lub link w uwagach"], questions: [] };
+  }
+  const ownerQuestions = [
+    "Czy jest księga wieczysta i kto jest właścicielem (współwłaściciele)?",
+    "Jaki jest dojazd: droga publiczna, wewnętrzna czy służebność?",
+    "Co jest w pobliżu z mediów (prąd, woda, kanalizacja, gaz)?",
+  ];
+  if (plan === "sprzedaz") {
+    return { ...base, priority: "goracy", intent: "sprzedaz", reasons: ["właściciel chce sprzedać działkę w ciągu 12 miesięcy"], questions: ownerQuestions };
+  }
+  if (plan === "wartosc") {
+    return {
+      ...base,
+      priority: "cieply",
+      intent: "sprzedaz",
+      reasons: ["właściciel sprawdza wartość działki — potencjalny sprzedający"],
+      questions: [...ownerQuestions.slice(0, 2), "Czy rozważa sprzedaż i w jakim terminie?"],
+    };
+  }
+  if (plan === "budowa") {
+    return {
+      ...base,
+      priority: "zimny",
+      intent: "inne",
+      reasons: ["chce budować na działce"],
+      questions: ["Czy działka jest już jego, czy dopiero ją kupuje?", "Czy potrzebuje pomocy z warunkami zabudowy lub dokumentami?", "Czy rozważa kredyt (bezpłatna pomoc kredytowa)?"],
+    };
+  }
+  return {
+    ...base,
+    priority: "zimny",
+    intent: "kupno",
+    reasons: ["chce kupić tę działkę"],
+    questions: ["Czy działka jest wystawiona na sprzedaż (nasza oferta, inne biuro, właściciel)?", "Jaki budżet i finansowanie?", "W jakim terminie chce kupić?"],
   };
 }

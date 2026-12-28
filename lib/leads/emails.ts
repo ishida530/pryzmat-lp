@@ -14,7 +14,18 @@ export const FIELD_LABELS: Record<string, string> = {
   wiadomosc: "Wiadomość",
   source: "Źródło formularza",
   ofertaId: "ID oferty",
+  gmina: "Gmina",
+  lokalizacja: "Gdzie jest działka",
+  plan: "Co planuje",
+  uwagi: "Uwagi",
+  dzialkaId: "Działka (ULDK)",
 };
+
+// Dodatkowa sekcja karty, np. „Paszport – szkic” (SPEC §2.7 krok 6).
+export interface CardExtra {
+  html: string;
+  text: string;
+}
 
 const PRIORITY_COLOR: Record<string, string> = {
   goracy: "#C0392B",
@@ -33,7 +44,13 @@ export function cardSubject(card: LeadCard, name: string, phone: string): string
   return `[${PRIORITY_LABEL[card.priority]}] ${what} – ${name}, ${phone}`;
 }
 
-export function cardText(card: LeadCard, payload: Record<string, string>, sms: string, contactedUrl: string): string {
+export function cardText(
+  card: LeadCard,
+  payload: Record<string, string>,
+  sms: string,
+  contactedUrl: string,
+  extra?: CardExtra
+): string {
   const lines = [
     `${PRIORITY_LABEL[card.priority]}: ${PRIORITY_DEADLINE[card.priority]}`,
     `Powody: ${card.reasons.join("; ")}`,
@@ -42,6 +59,7 @@ export function cardText(card: LeadCard, payload: Record<string, string>, sms: s
     card.questions.length ? `Dopytaj:\n- ${card.questions.join("\n- ")}` : "",
     `Szkic SMS:\n${sms}`,
     `Skontaktowałem się: ${contactedUrl}`,
+    extra ? `\n${extra.text}` : "",
     "",
     ...Object.entries(payload)
       .filter(([, v]) => v)
@@ -54,7 +72,8 @@ export function cardHtml(
   card: LeadCard,
   payload: Record<string, string>,
   sms: string,
-  contactedUrl: string
+  contactedUrl: string,
+  extra?: CardExtra
 ): string {
   const phone = payload.telefon ?? "";
   const color = PRIORITY_COLOR[card.priority];
@@ -87,7 +106,7 @@ export function cardHtml(
       <p style="margin:4px 0 0;font-size:13px">${escapeHtml(PRIORITY_DEADLINE[card.priority])}</p>
     </div>
     <div style="border:1px solid #e5e7eb;border-top:none;padding:20px 24px;border-radius:0 0 10px 10px;background:#fff">
-      <p style="margin:0 0 4px"><b>${escapeHtml(payload.imie ?? "")}</b> · ${escapeHtml(phone)}${payload.email ? ` · ${escapeHtml(payload.email)}` : ""}</p>
+      <p style="margin:0 0 4px"><b>${escapeHtml(payload.imie || "(bez imienia)")}</b> · ${escapeHtml(phone)}${payload.email ? ` · ${escapeHtml(payload.email)}` : ""}</p>
       <p style="margin:0;color:#4B5563">Powody: ${escapeHtml(card.reasons.join("; "))}</p>
       ${offer}
       <div style="margin:16px 0 4px">
@@ -98,6 +117,7 @@ export function cardHtml(
       ${questions}
       <p style="margin:16px 0 4px;font-weight:700;color:#1B3A6B">Szkic SMS (sprawdź przed wysłaniem)</p>
       <p style="margin:0;padding:10px 12px;background:#F3F4F6;border-radius:8px;color:#374151">${escapeHtml(sms)}</p>
+      ${extra ? extra.html : ""}
       <hr style="border:none;border-top:1px solid #f3f4f6;margin:20px 0" />
       <p style="margin:0 0 6px;font-weight:700;color:#1B3A6B">Treść zgłoszenia</p>
       <table style="border-collapse:collapse;width:100%">${rows}</table>

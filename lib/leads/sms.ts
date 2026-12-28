@@ -53,6 +53,10 @@ export function smsDraft(card: LeadCard, now = new Date()): string {
   const sig = COMPANY.leadSignature;
   const [s1, s2] = nextCallSlots(now);
 
+  if (card.kind === "paszport") {
+    const which = card.parcelLabel ? ` ${clip(card.parcelLabel, 40)}` : "";
+    return `Dzień dobry, tu ${sig}. Dziękuję za zgłoszenie działki${which} do Paszportu działki. Czy mogę zadzwonić ${s1} albo ${s2}? Potrzebuję ok. 10 minut, żeby dopytać o szczegóły i przygotować paszport.`;
+  }
   if (card.intent === "sprzedaz") {
     const what = card.propertyType === "działka" || card.propertyType === null ? "działki" : "nieruchomości";
     return `Dzień dobry, tu ${sig}. Dziękuję za zgłoszenie ${what} do sprzedaży. Czy mogę zadzwonić ${s1} albo ${s2}? Potrzebuję 10 minut, żeby powiedzieć, co wynika z planu gminy i ile można realnie uzyskać.`;

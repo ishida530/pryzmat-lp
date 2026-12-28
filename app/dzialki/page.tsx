@@ -65,7 +65,7 @@ const faq = [
   },
   {
     q: "Mam działkę. Jak zacząć jej sprzedaż?",
-    a: `Podaj miejscowość i numer działki przez formularz albo zadzwoń: ${COMPANY.phoneDisplay}. Bezpłatnie sprawdzimy plan ogólny i miejscowy i powiemy, co znaleźliśmy. Prowizja biura to ${COMPANY.commission}.`,
+    a: `Wpisz miejscowość i numer działki w formularzu „Sprawdź swoją działkę” (marzdom.pl/dzialki/sprawdz) albo zadzwoń: ${COMPANY.phoneDisplay}. Od razu pokażemy dane z rejestru GUGiK, a po krótkiej rozmowie bezpłatnie przygotujemy paszport działki: co wynika z planu gminy i za ile realnie można ją sprzedać. Prowizja biura to ${COMPANY.commission}.`,
   },
 ];
 
@@ -155,7 +155,7 @@ export default function DzialkiPage() {
               Zobacz działki
             </a>
             <Link
-              href="/kontakt?cel=sprzedaz&temat=dzialka"
+              href="/dzialki/sprawdz"
               className="border border-white/50 hover:bg-white/10 text-white font-semibold px-6 py-3 rounded-lg transition-colors"
             >
               Sprawdź moją działkę
@@ -216,14 +216,14 @@ export default function DzialkiPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
           <h2 className="text-3xl font-extrabold text-brand-navy">Masz działkę i myślisz o sprzedaży?</h2>
           <p className="text-gray-600 text-lg mt-4 max-w-2xl">
-            Podaj miejscowość i numer działki. Sprawdzimy plan ogólny i miejscowy, a potem powiemy, co znaleźliśmy. Bezpłatnie i bez zobowiązań.
+            Wpisz miejscowość i numer działki. Od razu zobaczysz dane z rejestru, a po krótkiej rozmowie przygotujemy bezpłatny paszport działki: co wynika z planu gminy i ile można realnie uzyskać.
           </p>
           <div className="flex flex-wrap items-center gap-6 mt-8">
             <Link
-              href="/kontakt?cel=sprzedaz&temat=dzialka"
+              href="/dzialki/sprawdz"
               className="bg-brand-navy hover:bg-brand-dark-navy text-white font-semibold px-6 py-3 rounded-lg transition-colors"
             >
-              Sprawdź moją działkę
+              Sprawdź swoją działkę
             </Link>
             <a href={`tel:${COMPANY.phone}`} className="text-brand-navy font-semibold hover:underline">
               {COMPANY.phoneDisplay}
