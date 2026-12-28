@@ -193,6 +193,15 @@ export function stripHtml(html: string): string {
     .trim();
 }
 
+// Stare domeny biura w treściach z ASARI → www.marzdom.pl (reszta ścieżki zostaje).
+// Pomija adresy e-mail (znak @ przed domeną) i hashtag #pryzmatnieruchomosci (brak ".pl").
+const OLD_DOMAIN_RE =
+  /(?<![\w.@/-])(?:https?:\/\/)?(?:www\.)?(?:pryzmatnieruchomosci|nieruchomoscipryzmat)\.pl(?![\w-])/gi;
+
+export function replaceOldDomains(text: string): string {
+  return text.replace(OLD_DOMAIN_RE, "www.marzdom.pl");
+}
+
 // ---------------------------------------------------------------------------
 // Slug helpers
 // ---------------------------------------------------------------------------
@@ -246,7 +255,7 @@ export function mapToOffer(listing: AsariListing): Offer {
   const imageUrl     = photoIds.length > 0 ? asariImageUrl(photoIds[0])     : undefined;
   const thumbnailUrl = photoIds.length > 0 ? asariThumbnailUrl(photoIds[0]) : undefined;
 
-  const description = listing.description ? stripHtml(listing.description) : "";
+  const description = listing.description ? replaceOldDomains(stripHtml(listing.description)) : "";
 
   const features = [
     ...lotFeature,
@@ -260,7 +269,7 @@ export function mapToOffer(listing: AsariListing): Offer {
     status: listing.status,
     listingId: listing.listingId,
     type,
-    title: listing.headerAdvertisement,
+    title: replaceOldDomains(listing.headerAdvertisement ?? ""),
     description,
     location: city,
     price: listing.price?.amount ?? 0,
