@@ -1,0 +1,65 @@
+# Stan prac — marzdom.pl (aktualizacja: 28.12.2026)
+
+Plik do kontynuacji pracy w nowej sesji. Najpierw przeczytaj ten plik, potem dokumenty z sekcji „Dokumenty”.
+
+## Firma i marka (decyzje właściciela)
+- Firma: FIRMA "PRYZMAT" Jerzy Sawczuk, Barczewko 126B, 11-010 Barczewko, NIP 7392248677, REGON 519449899 (CEIDG). Marka/domena: **Marzdom** (www.marzdom.pl, OVH). W kodzie: `COMPANY` i `COMPANY.legal` w `lib/constants.ts`.
+- Telefon/WhatsApp: +48 503 397 360. Zgłoszenia: mail z kontakt@marzdom.pl → biuro@marzdom.pl (Vercel `SMTP_TO`). Mama odbiera pocztę biura na telefonie (bez Telegrama).
+- Oddzwonienie (jedno w całym serwisie): `COMPANY.callbackPromise` = „Oddzwonimy najpóźniej następnego dnia, zwykle szybciej.”
+- Podpis SMS: „biuro Marzdom”, liczba mnoga. Prowizja: „zwykle 3%, ustalana indywidualnie”. Kredyt: „pomoc przy kredycie” (umowa z Notus Finance, brak wpisu KNF — nie pisać „pośrednictwo kredytowe”).
+- Paszport działki (decyzja „prezesa”): pełny paszport z przedziałem ceny tylko dla właścicieli (sprzedaż / wycena) z obsługiwanych gmin; kupujący i budujący — rozmowa. Nigdy „można budować”; cena tylko „orientacyjny przedział, nie operat”.
+- Fakty dozwolone w treściach: ponad 100 klientów, 10 rekomendacji FB (100%), 1 opinia Google 5/5. **Do wyjaśnienia: rok założenia** — strona mówi 2015 („11 lat”), CEIDG podaje start 05.06.2017.
+
+## Technika
+- Next.js 14 App Router, Vercel (team `team_c4DDh6DoeX0ySvhq0Y4nCk1T`, projekt pryzmat-lp, plan **Hobby**), Neon Postgres, ASARI CRM, SMTP OVH.
+- Git nie jest w PATH: `"/c/Program Files/Git/cmd/git.exe"`. Gałąź robocza `naprawy-i-dzialki` = `main`; push na `main` = wdrożenie produkcji. Commit message przez `-F - <<'EOF'` w Bash.
+- Vercel CLI: `--scope team_c4DDh6DoeX0ySvhq0Y4nCk1T`; preview chronione — testy przez `vercel curl ... --deployment <url>` z `MSYS_NO_PATHCONV=1` (Git Bash psuje ścieżki).
+- Zmienne Vercel są typu Secret (`vercel env pull` daje placeholdery). Jest `CRON_SECRET`, SMTP_*; nie ma TELEGRAM_*, ANTHROPIC_API_KEY.
+- `next.config.js`: `images.unoptimized: true` — NIE usuwać (limit Image Optimization na Hobby → 402).
+- Nie usuwać: `public/google83bdd39ac118dab1.html` (Search Console) i rekordu TXT google-site-verification w DNS OVH.
+- ULDK (GUGiK): WAF odrzuca zakodowane przecinki w `result`. MPZP WMS 1.3.0 EPSG:2180: BBOX północ,wschód.
+- Połączenie z Neon z komputera lokalnego bywa niestabilne (ponawiać).
+
+## Wdrożone (produkcja)
+- Pakiety 1–4: ISR/fra1, sitemap ofert + JSON-LD, Search Console (domena + URL, sitemapy przesłane), „| Marzdom” w tytułach, FAQ /dzialki, llms.txt, liczniki w HTML, pasek Zadzwoń/WhatsApp, pomiar kliknięć (`contact_events`), honeypot.
+- Karta zgłoszenia (`/api/kontakt`, `lib/leads/*`): pilność GORĄCY/CIEPŁY/ZIMNY/SPAM, szkic SMS, link „Kontakt nawiązany”, tabela `leads`, lead w ASARI.
+- Paszport działki `/dzialki/sprawdz` (`app/api/dzialka`, `lib/geo/*`): ULDK + MPZP + tabela planów ogólnych (e-mapa.net, stan 28.12.2026).
+- Commity: 52ff577 (paszport), 9476adc (poprawki z przeglądów, dane CEIDG), bedf0a1 (współrzędne biura z profilu Google).
+- Merge 64c1cd1 (zespół SEO, kroki 1–4 planu SEO — szczegóły w `docs/RAPORT-wdrozenia-SEO.md`): lżejsze obrazy (`components/ui/BgImage.tsx`, logo.webp 24 KB), czyszczenie opisów ofert przy odczycie (`lib/listing-text.ts`), /zespol jako ISR z treścią zastępczą, polska 404, sitemap bez Host, `/oferty/{id}` → 308 na adres ze slugiem (usunięte `loading.tsx` w /oferty).
+- Merge d0c48cf (zespół zgłoszeń/RODO): cron `/api/cron/zgloszenia` 06:00 UTC (mail kontrolny + poniedziałkowe podsumowanie; `?podglad=1`, `?tydzien=1`, Bearer CRON_SECRET), retencja 12 mies. (`purgeExpired`), `/api/kontakt-barczewo` → 410, /rodo i polityka: odbiorcy, serwery w UE, szyfrowanie, SCC.
+- Preview pryzmat-hggan7s4j przetestowany 28.12.2026: strony 200, 404, 308, OG image 200, cron bez auth 401. Lokalny `next build` na Windows pada na OG image (`@vercel/og`, Invalid URL) — na Vercelu (Linux) działa.
+- Vercel → Team Settings → Data Preferences: „Improve models with my data” WYŁĄCZONE (28.12.2026, za zgodą właściciela).
+
+## W toku / następne kroki techniczne
+- Jeśli `main` nie zawiera jeszcze d0c48cf: `git push origin naprawy-i-dzialki:main`, potem sprawdzić produkcję (strony 200, `curl -I /zespol` → X-Vercel-Cache HIT, robots.txt bez Host, oferty bez „pryzmatnieruchomosci”, PageSpeed mobile).
+- RĘCZNIE w Neon Console → SQL Editor: `db/migracja-retencja-12m.sql` (skraca termin usunięcia istniejących zgłoszeń do 12 mies.). Uwaga: po migracji najbliższy cron NIEODWRACALNIE usunie zgłoszenia starsze niż 12 mies. (bez umowy) — najpierw kontrolny `select count(*)…` z końca pliku.
+- Worktree `C:\pryzmat\wt-seo` i `C:\pryzmat\wt-leady` (gałęzie zespol-seo, zespol-leady) są scalone — można usunąć (`git worktree remove`). Nie ruszać `C:/pryzmat/pryzmat-fix`.
+- Pozostałe z planu SEO (kroki 5+): daty lastmod w sitemap-oferty, favicon.png/apple-touch-icon (404), opisy meta ofert (T5), dłuższe odświeżanie ofert (T17).
+- Decyzja: karty na /oferty mają miniatury ASARI 180×120 (rozmyte) — zostawić czy `normal` (ostre, 80–300 KB/kartę).
+- Do sprawdzenia: czy prowizja przy zarządzaniu najmem też „zwykle 3%” (dziś tak napisane na /zarzadzanie-najmem).
+
+## Do zrobienia przez właściciela / biuro
+- Rok założenia (2015 czy 2017).
+- Profil Google: przejąć, kategoria „Agencja nieruchomości”, strona www.marzdom.pl (dziś pryzmat.gratka.pl), godziny — instrukcja w `docs/DLA-BIURA-instrukcje-i-tresci.md`.
+- Poczta biura na telefonie mamy + kontakt@marzdom.pl jako VIP.
+- ASARI: 5 ofert ze starą domeną/stopką, tytuły.
+- Dystrybucja Paszportu (posty FB, ulotka) — gotowe teksty w dokumencie dla biura.
+- Kliknąć „Kontakt nawiązany” w testowym mailu „[SPAM] … TEST Claude” (weryfikacja linku); testowe wiersze w `leads` (imię „TEST Claude…”) można usunąć.
+- Decyzje: analityka (proponowane Vercel Web Analytics), hosting (Hobby niekomercyjny; Cloudflare Workers Paid ~21 zł/mies. — `docs/HOSTING-CLOUDFLARE.md`), domena pryzmatnieruchomosci.pl, treści stron lokalnych.
+
+- RODO: zaakceptować umowę powierzenia w panelu ASARI; zapisać PDF-y DPA (Vercel, Neon, OVH); przegląd /rodo i polityki przez prawnika.
+
+## RODO — regulaminy dostawców (sprawdzone 28.12.2026)
+- Vercel: umowa powierzenia (DPA) włączona do regulaminu dla wszystkich planów (ToS §11.1, vercel.com/legal/dpa). UWAGA: na Hobby Vercel może używać „Your Content” do trenowania AI i udostępniać podmiotom trzecim (ToS §3) — wyłączenie w ustawieniach zespołu — WYŁĄCZONE 28.12.2026. Hobby tylko do użytku niekomercyjnego (§4).
+- Neon (Databricks): DPA w ramach Databricks MCSA (neon.com/platform-terms), szyfrowanie w spoczynku i w drodze; baza w eu-central-1 (Frankfurt); podprocesor Grafana Labs (USA).
+- OVH: podmiot przetwarzający, nie przekazuje danych poza UE (strona OVHcloud „Co to jest RODO?”).
+- ASARI: zgodność opiera się na regulaminie + umowie powierzenia, którą administrator zawiera w oprogramowaniu ASARI — sprawdzić w panelu, czy zaakceptowana.
+
+## Dokumenty
+- `docs/STRATEGIA-ROZWOJU-AI.md` — strategia i roadmapa.
+- `docs/SPEC-paszport-dzialki-i-agent-zgloszen.md` — specyfikacja A/B (prezes).
+- `docs/PRZEGLAD-korzysci-funkcji.md`, `docs/PRZEGLAD-copy-funkcji.md` — przeglądy zespołów.
+- `docs/PLAN-poprawy-SEO.md`, `docs/SEO-zadania-programisty-marzdom.xlsx` — SEO.
+- `docs/DLA-BIURA-instrukcje-i-tresci.md` — instrukcje i gotowe treści dla biura.
+- `docs/HOSTING-OVH-vs-VERCEL.md`, `docs/HOSTING-CLOUDFLARE.md` — hosting.
+- `docs/paszport-zrodla-danych.md` — źródła danych paszportu.
