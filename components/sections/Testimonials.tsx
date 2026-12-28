@@ -56,7 +56,7 @@ export function Testimonials() {
           {testimonials.map(({ name, date, text }, i) => (
             <div
               key={name}
-              className={`bg-brand-light-blue rounded-2xl p-7 border border-blue-100 relative ${inView ? "animate-fade-up" : "opacity-0"}`}
+              className={`bg-brand-light-blue rounded-2xl p-7 border border-blue-100 relative flex flex-col items-start ${inView ? "animate-fade-up" : "opacity-0"}`}
               style={inView ? { animationDelay: `${i * 120 + 100}ms` } : undefined}
             >
               {/* Quote mark */}
@@ -73,7 +73,7 @@ export function Testimonials() {
                 {text}
               </p>
 
-              <div>
+              <div className="mt-auto">
                 <p className="font-bold text-brand-navy text-sm">{name}</p>
                 <p className="text-gray-400 text-xs">
                   Rekomendacja na Facebooku · {date}
