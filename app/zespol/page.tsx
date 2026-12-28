@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { createMetadata } from "@/lib/seo";
 import Image from "next/image";
@@ -8,14 +7,38 @@ import { COMPANY } from "@/lib/constants";
 import { getUsers } from "@/lib/asari";
 import type { AsariUser } from "@/lib/asari";
 
+// ISR jak pozostałe strony (raport SEO T2): HTML z cache, odświeżany co godzinę.
+// Wcześniej `force-dynamic` → każde wejście czekało na ASARI (Cache-Control: no-store, ~1,2 s).
 export const revalidate = 3600;
-export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = createMetadata(
-  "Nasz zespół — biuro nieruchomości PRYZMAT Barczewo",
-  "Poznaj nasz zespół agentów nieruchomości z Barczewa i Olsztyna. Doświadczeni, lokalni specjaliści z rynku warmińsko-mazurskiego.",
-  "/zespol"
-);
+const TITLE = "Nasz zespół — biuro nieruchomości PRYZMAT Barczewo";
+const DESCRIPTION =
+  "Poznaj nasz zespół agentów nieruchomości z Barczewa i Olsztyna. Doświadczeni, lokalni specjaliści z rynku warmińsko-mazurskiego.";
+
+/**
+ * Lista agentów z ASARI.
+ *
+ * - Pusta lista → `[]` (strona z danymi biura i `noindex`).
+ * - Błąd ASARI przy budowaniu → `[]`, żeby build przeszedł.
+ * - Błąd ASARI przy odświeżaniu ISR → wyjątek: Next zostawia wtedy poprzednią, poprawną
+ *   wersję strony zamiast zapisać na godzinę pustą listę.
+ */
+async function loadTeam(): Promise<AsariUser[]> {
+  try {
+    return (await getUsers()) ?? [];
+  } catch (err) {
+    console.error("[ASARI] getUsers failed:", err);
+    if (process.env.NEXT_PHASE === "phase-production-build") return [];
+    throw err;
+  }
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const users = await loadTeam();
+  const base = createMetadata(TITLE, DESCRIPTION, "/zespol");
+  // Bez listy agentów strona jest cienka — nie indeksujemy jej, dopóki ASARI jej nie zwróci.
+  return users.length > 0 ? base : { ...base, robots: { index: false, follow: true } };
+}
 
 function AgentTile({ user }: { user: AsariUser }) {
   const initials  = `${user.firstName?.charAt(0) ?? ""}${user.lastName?.charAt(0) ?? ""}`.toUpperCase();
@@ -73,23 +96,45 @@ function AgentTile({ user }: { user: AsariUser }) {
   );
 }
 
-async function TeamList() {
-  let users: AsariUser[] = [];
-  try {
-    users = await getUsers();
-  } catch (err) {
-    console.error("[ASARI] getUsers failed:", err);
-  }
-
-  if (users.length === 0) {
-    return (
-      <div className="text-center py-20 text-gray-400">
-        <Users className="w-12 h-12 mx-auto mb-4 opacity-30" />
-        <p className="font-medium">Nie udało się pobrać listy agentów.</p>
-        <p className="text-sm mt-1">Sprawdź konfigurację ASARI API.</p>
+function TeamFallback() {
+  return (
+    <div className="max-w-2xl mx-auto text-center bg-white rounded-2xl border border-gray-100 shadow-sm p-10">
+      <Users className="w-12 h-12 mx-auto mb-4 text-brand-navy/30" />
+      <h2 className="text-xl font-extrabold text-brand-navy mb-2">
+        Porozmawiaj z nami bezpośrednio
+      </h2>
+      <p className="text-gray-500 text-sm mb-6">
+        Chętnie odpowiemy na pytania o sprzedaż, kupno lub wynajem nieruchomości
+        w Barczewie, Olsztynie i okolicach.
+      </p>
+      <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-6">
+        <a
+          href={`tel:${COMPANY.phone}`}
+          className="inline-flex items-center gap-2 text-brand-navy font-semibold hover:text-brand-blue transition-colors"
+        >
+          <Phone className="w-4 h-4" />
+          {COMPANY.phoneDisplay}
+        </a>
+        <a
+          href={`mailto:${COMPANY.email}`}
+          className="inline-flex items-center gap-2 text-gray-600 hover:text-brand-blue transition-colors"
+        >
+          <Mail className="w-4 h-4" />
+          {COMPANY.email}
+        </a>
       </div>
-    );
-  }
+      <Link
+        href="/kontakt"
+        className="inline-flex items-center gap-2 bg-brand-navy text-white px-8 py-3 rounded-lg font-semibold hover:bg-blue-900 transition-colors"
+      >
+        Przejdź do kontaktu
+      </Link>
+    </div>
+  );
+}
+
+function TeamList({ users }: { users: AsariUser[] }) {
+  if (users.length === 0) return <TeamFallback />;
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -100,26 +145,34 @@ async function TeamList() {
   );
 }
 
-function TeamSkeleton() {
-  return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 animate-pulse">
-      {Array.from({ length: 3 }).map((_, i) => (
-        <div key={i} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8 flex flex-col items-center">
-          <div className="w-24 h-24 rounded-full bg-gray-200 mb-5" />
-          <div className="h-5 bg-gray-200 rounded w-2/3 mb-2" />
-          <div className="h-3 bg-gray-200 rounded w-1/3 mb-6" />
-          <div className="h-4 bg-gray-200 rounded w-1/2 mb-2" />
-          <div className="h-4 bg-gray-200 rounded w-2/3 mb-6" />
-          <div className="h-10 bg-gray-200 rounded-lg w-full" />
-        </div>
-      ))}
-    </div>
-  );
+// JSON-LD Person dla agentów, powiązany z biurem z JSON-LD strony głównej (#biuro).
+// Tylko imię, nazwisko i rola — telefon i e-mail są widoczne na stronie.
+function teamSchema(users: AsariUser[]) {
+  return {
+    "@context": "https://schema.org",
+    "@graph": users
+      .map((u) => `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim())
+      .filter(Boolean)
+      .map((name) => ({
+        "@type": "Person",
+        name,
+        jobTitle: "Agent nieruchomości",
+        worksFor: { "@id": `${COMPANY.website}/#biuro` },
+      })),
+  };
 }
 
-export default function ZespolPage() {
+export default async function ZespolPage() {
+  const users = await loadTeam();
+
   return (
     <div className="min-h-screen bg-gray-50">
+      {users.length > 0 && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(teamSchema(users)) }}
+        />
+      )}
       {/* Header */}
       <div className="relative overflow-hidden py-14 lg:py-20 bg-brand-dark-navy">
         <div
@@ -145,9 +198,7 @@ export default function ZespolPage() {
 
       {/* Team grid */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <Suspense fallback={<TeamSkeleton />}>
-          <TeamList />
-        </Suspense>
+        <TeamList users={users} />
 
         {/* CTA */}
         <div className="mt-16 text-center bg-white rounded-2xl border border-gray-100 shadow-sm p-10">
