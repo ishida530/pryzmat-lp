@@ -142,6 +142,9 @@ const sections = [
           </li>
         </ul>
         <p className="mt-3">
+          Dane przechowujemy na serwerach w Unii Europejskiej (Frankfurt) i przesyłamy w formie zaszyfrowanej (HTTPS, szyfrowane połączenia z bazą i pocztą); dostawcy szyfrują je także na dyskach. Część dostawców (Vercel, Neon) ma siedzibę w USA — ewentualne przekazanie danych poza Europejski Obszar Gospodarczy zabezpieczają standardowe klauzule umowne zatwierdzone przez Komisję Europejską.
+        </p>
+        <p className="mt-3">
           Nie sprzedajemy danych osobowych podmiotom trzecim.
         </p>
       </>

@@ -93,6 +93,9 @@ export default function PolitykaPrywatnosci() {
             kancelarii notarialnej lub doradcy kredytowemu, a organom publicznym
             tylko wtedy, gdy wymagają tego przepisy. Nie sprzedajemy danych.
           </p>
+          <p className="text-gray-600 leading-relaxed mt-3">
+            Dane przechowujemy na serwerach w Unii Europejskiej (Frankfurt) i przesyłamy w formie zaszyfrowanej (HTTPS, szyfrowane połączenia z bazą i pocztą); dostawcy szyfrują je także na dyskach. Część dostawców (Vercel, Neon) ma siedzibę w USA — ewentualne przekazanie danych poza Europejski Obszar Gospodarczy zabezpieczają standardowe klauzule umowne zatwierdzone przez Komisję Europejską.
+          </p>
 
           <h2 className="text-xl font-bold text-brand-navy mt-8 mb-4">
             5. Okres przechowywania danych
