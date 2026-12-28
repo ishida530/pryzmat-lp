@@ -27,7 +27,10 @@ export const COMPANY = {
   },
   social: {
     facebook: "https://www.facebook.com/profile.php?id=100063543072260",
+    facebookReviews: "https://www.facebook.com/profile.php?id=100063543072260&sk=reviews",
   },
+  // Stan sprawdzony ręcznie na profilu FB 28.12.2026 — aktualizować przy nowych rekomendacjach.
+  facebookRecommendations: { count: 10, percent: 100 },
   areaServed: ["Barczewo", "Olsztyn", "powiat olsztyński"],
   foundingYear,
   yearsActive: new Date().getFullYear() - foundingYear,

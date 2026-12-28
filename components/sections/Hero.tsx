@@ -134,11 +134,19 @@ export function Hero() {
               className="flex items-center gap-3 pt-1 animate-fade-up"
               style={{ animationDelay: "480ms" }}
             >
-              {/* Potwierdzone przez właściciela (28.12.2026): ponad 100 klientów. Bez gwiazdek — brak źródła oceny. */}
+              {/* "Ponad 100 klientów" — potwierdzone przez właściciela (28.12.2026).
+                  Rekomendacje — profil FB, liczby w COMPANY.facebookRecommendations. */}
               <CheckCircle2 className="w-5 h-5 text-blue-300 shrink-0" aria-hidden="true" />
               <span className="text-gray-300 text-sm">
-                Od {COMPANY.foundingYear} r. obsłużyliśmy ponad 100 klientów
-                z Barczewa, Olsztyna i okolic
+                Ponad 100 klientów ·{" "}
+                <a
+                  href={COMPANY.social.facebookReviews}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline decoration-gray-500 underline-offset-2 hover:text-white"
+                >
+                  {COMPANY.facebookRecommendations.percent}% poleca nas na Facebooku
+                </a>
               </span>
             </div>
           </div>

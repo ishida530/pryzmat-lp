@@ -1,47 +1,27 @@
 "use client";
-// FAZA 4: Pull from Google Reviews API
+import { ThumbsUp } from "lucide-react";
 import { useInView } from "@/hooks/useInView";
+import { COMPANY } from "@/lib/constants";
 
+// Prawdziwe rekomendacje z profilu Facebook biura (przepisane dosłownie, bez emoji),
+// sprawdzone 28.12.2026. Podpis: imię + inicjał nazwiska. Nie dopisywać opinii spoza źródła.
 const testimonials = [
   {
-    name: "Anna K.",
-    location: "Olsztyn",
-    rating: 5,
-    text: "Sprzedaż mieszkania z PRYZMAT to była czysta przyjemność. Jerzy od razu ocenił realną wartość nieruchomości, znalazł kupca w 3 tygodnie. Polecam z całego serca!",
-    context: "Sprzedaż mieszkania",
+    name: "Marta O.",
+    date: "luty 2021",
+    text: "Pełen profesjonalizm, polecam zarówno dla tych co „pierwszy raz”, jak i dla doświadczonych klientów rynku nieruchomości. Pomoc i dyspozycyjność na każdym etapie zakupu i sprzedaży. Bardzo dziękujemy za nasze wymarzone miejsce na Ziemi.",
   },
   {
-    name: "Marek i Ewa W.",
-    location: "Barczewo",
-    rating: 5,
-    text: "Szukaliśmy domu w okolicach Barczewa prawie rok — z innymi biurami. Z PRYZMAT znaleźliśmy ideał w ciągu miesiąca. Pełna obsługa kredytowa w pakiecie, gratis. Rewelacja.",
-    context: "Kupno domu",
+    name: "Damian R.",
+    date: "grudzień 2018",
+    text: "Gorąco polecam Biuro Nieruchomości PRYZMAT. Pełen profesjonalizm Pani Marzanny pozwolił na bezproblemowe i bardzo szybkie załatwienie formalności związanych z zakupem mieszkania. Począwszy od umowy przedwstępnej przez podpisanie aktu notarialnego do przekazania kluczy.",
   },
   {
-    name: "Piotr S.",
-    location: "Olsztyn",
-    rating: 5,
-    text: "Mam dwa mieszkania pod zarządzaniem PRYZMAT. Nie martwię się o nic — przelew wpada regularnie, a wszelkie sprawy z najemcami biuro załatwia samo. Polecam właścicielom.",
-    context: "Zarządzanie najmem",
+    name: "Iga Ł.",
+    date: "sierpień 2018",
+    text: "Polecam zdecydowanie to biuro nieruchomości ze względu na miłą i sprawną współpracę, ogromne zaangażowanie i przystępną cenę. Nie raz już odniosłam wrażenie, że dla Pani Marzanny nie ma rzeczy niemożliwych.",
   },
 ];
-
-function StarRating({ count }: { count: number }) {
-  return (
-    <div className="flex gap-0.5" aria-label={`${count} gwiazdki`}>
-      {[...Array(5)].map((_, i) => (
-        <svg
-          key={i}
-          className={`w-4 h-4 ${i < count ? "text-yellow-400" : "text-gray-200"} fill-current`}
-          viewBox="0 0 20 20"
-          aria-hidden="true"
-        >
-          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-        </svg>
-      ))}
-    </div>
-  );
-}
 
 export function Testimonials() {
   const { ref, inView } = useInView(0.1);
@@ -58,11 +38,22 @@ export function Testimonials() {
           <h2 className="text-3xl lg:text-4xl font-extrabold text-brand-navy">
             Co mówią nasi klienci
           </h2>
-          {/* FAZA 4: Show live Google Reviews rating here */}
+          <p className="mt-4 text-gray-500">
+            {COMPANY.facebookRecommendations.percent}% poleca nas na Facebooku (
+            {COMPANY.facebookRecommendations.count} opinii) ·{" "}
+            <a
+              href={COMPANY.social.facebookReviews}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-brand-blue font-semibold hover:underline"
+            >
+              Zobacz wszystkie
+            </a>
+          </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {testimonials.map(({ name, location, rating, text, context }, i) => (
+          {testimonials.map(({ name, date, text }, i) => (
             <div
               key={name}
               className={`bg-brand-light-blue rounded-2xl p-7 border border-blue-100 relative ${inView ? "animate-fade-up" : "opacity-0"}`}
@@ -73,20 +64,20 @@ export function Testimonials() {
                 &ldquo;
               </div>
 
-              <StarRating count={rating} />
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-brand-blue bg-brand-blue/10 px-2.5 py-1 rounded-full">
+                <ThumbsUp className="w-3.5 h-3.5" aria-hidden="true" />
+                Poleca
+              </span>
 
               <p className="text-gray-600 text-sm leading-relaxed mt-4 mb-6 relative">
                 {text}
               </p>
 
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="font-bold text-brand-navy text-sm">{name}</p>
-                  <p className="text-gray-400 text-xs">{location}</p>
-                </div>
-                <span className="text-[10px] font-semibold text-brand-red bg-brand-red/10 px-2.5 py-1 rounded-full">
-                  {context}
-                </span>
+              <div>
+                <p className="font-bold text-brand-navy text-sm">{name}</p>
+                <p className="text-gray-400 text-xs">
+                  Rekomendacja na Facebooku · {date}
+                </p>
               </div>
             </div>
           ))}
