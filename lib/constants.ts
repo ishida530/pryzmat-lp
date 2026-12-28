@@ -2,7 +2,8 @@ const foundingYear = 2015;
 
 export const COMPANY = {
   name: "Biuro Nieruchomości PRYZMAT",
-  shortName: "PRYZMAT",
+  // Marka w tytułach stron = domena marzdom.pl (decyzja właściciela 28.12.2026); `name` to nazwa firmy.
+  shortName: "Marzdom",
   tagline: "Biuro Nieruchomości",
   address: {
     street: "Barczewko 126B",

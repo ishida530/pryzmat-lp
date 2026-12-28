@@ -11,19 +11,25 @@ import { Contact } from "@/components/sections/Contact";
 import { COMPANY } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "Biuro Nieruchomości Barczewo i Olsztyn | PRYZMAT",
+  // Na stronie głównej obie nazwy: firma (PRYZMAT) i marka/domena (Marzdom) — ludzie szukają po obu.
+  title: { absolute: `Biuro Nieruchomości PRYZMAT Barczewo i Olsztyn | ${COMPANY.shortName}` },
   description: `Biuro nieruchomości PRYZMAT — sprzedaż, wynajem i zarządzanie w Barczewie i Olsztynie. ${COMPANY.yearsActive} lat doświadczenia, prowizja ${COMPANY.commission}, bezpłatna konsultacja.`,
+  alternates: { canonical: COMPANY.website },
   openGraph: {
-    images: [{ url: "/opengraph-image.svg", width: 1200, height: 630, alt: "Biuro Nieruchomości PRYZMAT — Barczewo, Olsztyn" }],
+    // PNG z app/opengraph-image.tsx — Facebook i Messenger nie pokazują SVG.
+    images: [{ url: `${COMPANY.website}/opengraph-image`, width: 1200, height: 630, alt: "Biuro Nieruchomości PRYZMAT — Barczewo, Olsztyn" }],
   },
 };
 
 const localBusinessSchema = {
   "@context": "https://schema.org",
   "@type": ["LocalBusiness", "RealEstateAgent"],
+  "@id": `${COMPANY.website}/#biuro`,
   name: COMPANY.name,
+  alternateName: [COMPANY.shortName, "marzdom.pl", "PRYZMAT Nieruchomości"],
+  foundingDate: String(COMPANY.foundingYear),
   description: `Rodzinne biuro nieruchomości z ${COMPANY.yearsActive}-letnim doświadczeniem w Barczewie i Olsztynie. Sprzedaż, wynajem i zarządzanie nieruchomościami.`,
-  image: `${COMPANY.website}/opengraph-image.svg`,
+  image: `${COMPANY.website}/opengraph-image`,
   logo: `${COMPANY.website}/logo.png`,
   address: {
     "@type": "PostalAddress",

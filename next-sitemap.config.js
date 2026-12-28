@@ -19,6 +19,7 @@ module.exports = {
     "/polityka-prywatnosci",
     "/rodo",
     "/sitemap-oferty.xml",
+    "/llms.txt",
     // Obrazki podglądu linków to nie strony — nie mają być w mapie.
     "/opengraph-image",
     "/*/opengraph-image",

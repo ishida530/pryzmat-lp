@@ -7,7 +7,9 @@ export function useCountUp(
   active = false,
   delay = 0
 ) {
-  const [value, setValue] = useState(0);
+  // Start od wartości docelowej: w HTML z serwera (Google, asystenci AI, brak JS) jest prawdziwa
+  // liczba, nie "0". Licznik schodzi do 0 dopiero, gdy element jest widoczny i rusza animacja.
+  const [value, setValue] = useState(target);
   const rafRef = useRef<number>(0);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const startedRef = useRef(false);
@@ -16,6 +18,7 @@ export function useCountUp(
     if (!active || startedRef.current) return;
     if (target === 0) { setValue(0); return; }
     startedRef.current = true;
+    setValue(0);
 
     timerRef.current = setTimeout(() => {
       const startTime = performance.now();

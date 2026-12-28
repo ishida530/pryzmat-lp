@@ -19,7 +19,9 @@ export function createMetadata(
         alt: `${title} — ${COMPANY.name}`,
       };
   return {
-    title: fullTitle,
+    // `absolute`: pełny tytuł już tutaj, więc szablon "%s | …" z app/layout.tsx nie dopisuje
+    // marki drugi raz (wcześniej "… | PRYZMAT | PRYZMAT").
+    title: { absolute: fullTitle },
     description,
     openGraph: {
       title: fullTitle,

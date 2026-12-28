@@ -44,6 +44,41 @@ const checks = [
   },
 ];
 
+// FAQ — widoczne na stronie i jako FAQPage (Google, asystenci AI). Odpowiedzi tylko z faktów
+// już na tej stronie (lista `checks`, stan prawny grudzień 2026) i z COMPANY. Bez nowych twierdzeń.
+const faq = [
+  {
+    q: "Jak sprawdzić, czy na działce można zbudować dom?",
+    a: "Rozstrzyga plan miejscowy, a jeśli go nie ma, decyzja o warunkach zabudowy. Słowo „budowlana” w ogłoszeniu to za mało. Sprawdź też plan ogólny gminy: nowe warunki zabudowy na dom można dostać co do zasady tylko w obszarze uzupełnienia zabudowy.",
+  },
+  {
+    q: "Czy warunki zabudowy mają termin ważności?",
+    a: "Decyzja, która stała się prawomocna przed 2026 rokiem, nie ma terminu ważności. Nowe decyzje co do zasady wygasają po 5 latach.",
+  },
+  {
+    q: "Co jeszcze sprawdzić przed zakupem działki?",
+    a: "Dostęp do drogi publicznej (bezpośrednio albo przez drogę wewnętrzną lub służebność), warunki przyłączenia prądu, wody i kanalizacji, a także las, klasę gruntu i kształt działki, bo mogą ograniczyć miejsce pod dom.",
+  },
+  {
+    q: "Gdzie sprzedajecie działki?",
+    a: `W gminie Barczewo i okolicach Olsztyna. Działamy w Barczewie, Olsztynie i powiecie olsztyńskim od ${COMPANY.foundingYear} roku.`,
+  },
+  {
+    q: "Mam działkę. Jak zacząć jej sprzedaż?",
+    a: `Podaj miejscowość i numer działki przez formularz albo zadzwoń: ${COMPANY.phoneDisplay}. Bezpłatnie sprawdzimy plan ogólny i miejscowy i powiemy, co znaleźliśmy. Prowizja biura to ${COMPANY.commission}.`,
+  },
+];
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faq.map(({ q, a }) => ({
+    "@type": "Question",
+    name: q,
+    acceptedAnswer: { "@type": "Answer", text: a },
+  })),
+};
+
 const formatNumber = (value: number) => value.toLocaleString("pl-PL");
 
 async function LotList() {
@@ -103,6 +138,10 @@ async function LotList() {
 export default function DzialkiPage() {
   return (
     <div className="bg-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+      />
       <section className="bg-brand-dark-navy">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
           <h1 className="text-4xl lg:text-5xl font-extrabold text-white max-w-3xl leading-tight">
@@ -154,6 +193,23 @@ export default function DzialkiPage() {
           Czy na działce w gminie Barczewo można budować?
           <ArrowRight className="w-4 h-4" aria-hidden="true" />
         </Link>
+      </section>
+
+      <section className="bg-gray-50">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+          <h2 className="text-3xl font-extrabold text-brand-navy">Najczęstsze pytania o działki</h2>
+          <div className="mt-8 divide-y divide-gray-200 border-y border-gray-200">
+            {faq.map(({ q, a }) => (
+              <details key={q} className="group py-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-bold text-brand-navy text-lg">
+                  {q}
+                  <span className="text-brand-blue transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+                </summary>
+                <p className="text-gray-600 mt-3 leading-relaxed">{a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
       </section>
 
       <section className="bg-brand-light-blue">
