@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createMetadata } from "@/lib/seo";
@@ -17,14 +16,24 @@ import {
   Layers,
 } from "lucide-react";
 import { COMPANY } from "@/lib/constants";
-import { getListingBySlug, getSimilarListings } from "@/lib/db";
-import { ListingDetailSkeleton } from "@/components/sections/ListingDetailSkeleton";
+import { getAllListings, getListingBySlug, getSimilarListings } from "@/lib/db";
+import type { Offer } from "@/components/sections/OffersClient";
 import { ImageGallery } from "@/components/sections/ImageGallery";
 import { ListingMap } from "@/components/sections/ListingMap";
 import { AgentCard } from "@/components/sections/AgentCard";
 
+// ISR: strona z cache, odświeżana co 30 min i od razu po /api/sync (revalidateTag "listings").
 export const revalidate = 1800;
-export const dynamic = "force-dynamic";
+
+// Aktualne oferty generowane przy buildzie; nowe (dynamicParams) renderują się przy pierwszym wejściu.
+export async function generateStaticParams() {
+  try {
+    const offers = await getAllListings();
+    return offers.filter((o) => o.status !== "Closed").map((o) => ({ slug: o.slug }));
+  } catch {
+    return [];
+  }
+}
 
 interface OfferDetailPageProps {
   params: { slug: string };
@@ -32,13 +41,10 @@ interface OfferDetailPageProps {
 
 export async function generateMetadata({ params }: OfferDetailPageProps): Promise<Metadata> {
   const offer = await getListingBySlug(params.slug);
-  if (!offer) {
-    return createMetadata(
-      "Oferta nie znaleziona",
-      "Szukana oferta nieruchomości nie istnieje.",
-      `/oferty/${params.slug}`
-    );
-  }
+  // Brak oferty → strona 404 z noindex. Uwaga: przy ISR na żądanie (dynamicParams) Next 14 zwraca
+  // ją z kodem HTTP 200; prawdziwe 404 wymagałoby dynamicParams = false, a wtedy nowe oferty
+  // z ASARI nie miałyby stron do następnego builda.
+  if (!offer) notFound();
   const priceLabel =
     offer.price > 0
       ? offer.purpose === "sprzedaz"
@@ -48,7 +54,9 @@ export async function generateMetadata({ params }: OfferDetailPageProps): Promis
   const metadata = createMetadata(
     offer.title,
     `${offer.title} — ${offer.area} m² w ${offer.location}. ${priceLabel}`,
-    `/oferty/${params.slug}`
+    // Kanoniczny adres ze sluga oferty — stare linki z samym numerem ASARI nie dublują treści.
+    `/oferty/${offer.slug}`,
+    offer.imageUrl
   );
   // Oferta zdjęta z ASARI: strona zostaje dla starych linków, ale znika z wyników Google.
   return offer.status === "Cancelled"
@@ -64,10 +72,66 @@ function formatPrice(price: number) {
   }).format(price);
 }
 
-async function ListingDetailContent({ slug }: { slug: string }) {
-  const offer = await getListingBySlug(slug);
-  if (!offer) notFound();
+const AVAILABILITY: Record<string, string> = {
+  Active: "https://schema.org/InStock",
+  Pending: "https://schema.org/LimitedAvailability",
+  Closed: "https://schema.org/SoldOut",
+  Cancelled: "https://schema.org/Discontinued",
+};
 
+function listingSchema(offer: Offer) {
+  const url = `${COMPANY.website}/oferty/${offer.slug}`;
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "RealEstateListing",
+      name: offer.title,
+      description: offer.description?.slice(0, 500),
+      url,
+      ...(offer.imageUrl && { image: [offer.imageUrl] }),
+      contentLocation: {
+        "@type": "Place",
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: offer.location,
+          addressRegion: COMPANY.address.region,
+          addressCountry: COMPANY.address.country,
+        },
+        ...(offer.geoLat &&
+          offer.geoLng && {
+            geo: { "@type": "GeoCoordinates", latitude: offer.geoLat, longitude: offer.geoLng },
+          }),
+      },
+      offers: {
+        "@type": "Offer",
+        url,
+        businessFunction:
+          offer.purpose === "sprzedaz"
+            ? "https://purl.org/goodrelations/v1#Sell"
+            : "https://purl.org/goodrelations/v1#LeaseOut",
+        ...(offer.price > 0 && { price: offer.price, priceCurrency: "PLN" }),
+        availability: AVAILABILITY[offer.status] ?? AVAILABILITY.Active,
+        seller: {
+          "@type": "RealEstateAgent",
+          name: COMPANY.name,
+          url: COMPANY.website,
+          telephone: COMPANY.phone,
+        },
+      },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Strona główna", item: COMPANY.website },
+        { "@type": "ListItem", position: 2, name: "Oferty", item: `${COMPANY.website}/oferty` },
+        { "@type": "ListItem", position: 3, name: offer.title, item: url },
+      ],
+    },
+  ];
+}
+
+async function ListingDetailContent({ offer }: { offer: Offer }) {
   const similarOffers = await getSimilarListings(offer, 3);
 
   return (
@@ -423,12 +487,20 @@ async function ListingDetailContent({ slug }: { slug: string }) {
   );
 }
 
-export default function OfferDetailPage({ params }: OfferDetailPageProps) {
+// notFound() przed renderem treści — brakująca oferta zwraca prawdziwe 404, a nie stronę z kodem 200.
+export default async function OfferDetailPage({ params }: OfferDetailPageProps) {
+  const offer = await getListingBySlug(params.slug);
+  if (!offer) notFound();
+
   return (
     <div className="min-h-screen bg-gray-50">
-      <Suspense fallback={<ListingDetailSkeleton />}>
-        <ListingDetailContent slug={params.slug} />
-      </Suspense>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(listingSchema(offer)).replace(/</g, "\\u003c"),
+        }}
+      />
+      <ListingDetailContent offer={offer} />
     </div>
   );
 }

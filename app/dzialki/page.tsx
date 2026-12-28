@@ -8,7 +8,6 @@ import { getAllListings } from "@/lib/db";
 import { COMPANY } from "@/lib/constants";
 
 export const revalidate = 1800;
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = createMetadata(
   "Działki pod Olsztynem — Barczewo i okolice",

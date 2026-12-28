@@ -7,7 +7,6 @@ import { OffersSkeleton } from "@/components/sections/OffersSkeleton";
 import { getAllListings } from "@/lib/db";
 
 export const revalidate = 1800;
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = createMetadata(
   "Oferty nieruchomości Barczewo i Olsztyn",

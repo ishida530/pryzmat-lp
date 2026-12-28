@@ -1,5 +1,5 @@
 import { unstable_cache } from "next/cache";
-import { sql } from "./neon";
+import { sql, sqlCached } from "./neon";
 import type { Offer } from "@/components/sections/OffersClient";
 
 // ─── Typ wiersza z bazy ──────────────────────────────────────────────────────
@@ -79,7 +79,7 @@ async function query<T>(label: string, run: () => Promise<unknown>): Promise<T> 
 
 const _queryAllListings = unstable_cache(
   async (): Promise<DbListing[]> =>
-    query("getAllListings", () => sql`
+    query("getAllListings", () => sqlCached`
       select * from listings
       where status in ('Active', 'Pending', 'Closed')
       order by id desc
@@ -90,7 +90,7 @@ const _queryAllListings = unstable_cache(
 
 const _queryListing = unstable_cache(
   async (id: number): Promise<DbListing | null> => {
-    const rows = await query<DbListing[]>(`getListing ${id}`, () => sql`
+    const rows = await query<DbListing[]>(`getListing ${id}`, () => sqlCached`
       select * from listings where id = ${id} limit 1
     `);
     return rows[0] ?? null;
@@ -101,7 +101,7 @@ const _queryListing = unstable_cache(
 
 const _queryListingBySlug = unstable_cache(
   async (slug: string): Promise<DbListing | null> => {
-    const rows = await query<DbListing[]>(`getListingBySlug ${slug}`, () => sql`
+    const rows = await query<DbListing[]>(`getListingBySlug ${slug}`, () => sqlCached`
       select * from listings where slug = ${slug} limit 1
     `);
     return rows[0] ?? null;
@@ -112,7 +112,7 @@ const _queryListingBySlug = unstable_cache(
 
 const _querySimilarListings = unstable_cache(
   async (excludeId: number, limit: number, type: string, purpose: string): Promise<DbListing[]> =>
-    query("getSimilarListings", () => sql`
+    query("getSimilarListings", () => sqlCached`
       select * from listings
       where id <> ${excludeId}
         and status = 'Active'

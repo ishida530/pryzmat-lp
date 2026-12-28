@@ -20,3 +20,11 @@ if (!url) {
 // fetch w handlerach GET (np. Vercel Cron → GET /api/sync), co dawało stare dane.
 // Cache stron zapewnia unstable_cache w lib/db.ts, nie fetch.
 export const sql = neon(url, { fetchOptions: { cache: "no-store" } });
+
+// Klient do odczytów stron (lib/db.ts). Ze `sql` (no-store) Next przy buildzie i ISR rzucał
+// "Dynamic server usage", dlatego strony ofert były force-dynamic (render przy każdym wejściu).
+// Ten zapisuje odpowiedź w Data Cache z tagiem "listings": /api/sync robi revalidateTag("listings"),
+// więc nowe dane pojawiają się zaraz po synchronizacji. NIE używać w /api/sync ani do zapisów.
+export const sqlCached = neon(url, {
+  fetchOptions: { next: { revalidate: 1800, tags: ["listings"] } },
+});

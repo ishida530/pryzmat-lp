@@ -6,11 +6,24 @@ module.exports = {
     policies: [
       { userAgent: "*", allow: "/" },
     ],
+    // Oferty z bazy — generowane na żywo przez app/sitemap-oferty.xml/route.ts.
+    additionalSitemaps: [
+      `${(process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL || "https://www.marzdom.pl").replace(/\/+$/, "")}/sitemap-oferty.xml`,
+    ],
   },
   changefreq: "weekly",
   priority: 0.7,
   sitemapSize: 5000,
-  exclude: ["/api/*", "/polityka-prywatnosci", "/rodo"],
+  exclude: [
+    "/api/*",
+    "/polityka-prywatnosci",
+    "/rodo",
+    "/sitemap-oferty.xml",
+    // Obrazki podglądu linków to nie strony — nie mają być w mapie.
+    "/opengraph-image",
+    "/*/opengraph-image",
+    "/poradnik/*/opengraph-image",
+  ],
   additionalPaths: async (config) => {
     const paths = [
       await config.transform(config, "/oferty"),
