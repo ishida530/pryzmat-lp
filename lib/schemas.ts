@@ -27,11 +27,11 @@ export const contactFormSchema = z.object({
     .regex(phoneRegex, "Podaj poprawny numer telefonu"),
   email: z
     .string()
-    .email("Podaj poprawny adres email")
+    .email("Podaj poprawny adres e-mail")
     .optional()
     .or(z.literal("")),
   szukasz: z.enum(["kupno", "sprzedaz", "wynajem", "zarzadzanie", "inne"], {
-    errorMap: () => ({ message: "Wybierz czego szukasz" }),
+    errorMap: () => ({ message: "Wybierz, w czym możemy pomóc" }),
   }),
   wiadomosc: z.string().optional(),
   website: z.string().optional(), // honeypot
@@ -48,7 +48,7 @@ export const parcelFormSchema = z.object({
     .string()
     .trim()
     .min(3, "Wpisz miejscowość lub obręb i numer działki")
-    .max(200, "Za długi opis"),
+    .max(200, "Opis może mieć najwyżej 200 znaków"),
   plan: z.enum(["sprzedaz", "wartosc", "budowa", "kupno"], {
     errorMap: () => ({ message: "Wybierz, co planujesz" }),
   }),
@@ -57,9 +57,9 @@ export const parcelFormSchema = z.object({
     .min(9, "Podaj poprawny numer telefonu")
     .regex(phoneRegex, "Podaj poprawny numer telefonu"),
   imie: z.string().trim().max(60).optional().or(z.literal("")),
-  email: z.string().email("Podaj poprawny adres email").optional().or(z.literal("")),
+  email: z.string().email("Podaj poprawny adres e-mail").optional().or(z.literal("")),
   uwagi: z.string().max(500, "Maksymalnie 500 znaków").optional().or(z.literal("")),
-  zgoda: z.literal(true, { errorMap: () => ({ message: "Zaznacz zgodę, żebyśmy mogli oddzwonić" }) }),
+  zgoda: z.literal(true, { errorMap: () => ({ message: "Zaznacz zgodę, żebyśmy mogli oddzwonić lub wysłać SMS" }) }),
   zgodaMarketing: z.boolean().optional(), // dobrowolna: SMS/e-mail po 30 i 90 dniach
   website: z.string().optional(), // honeypot
 });

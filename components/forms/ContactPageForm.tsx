@@ -178,7 +178,7 @@ export function ContactPageForm() {
             </div>
 
             <div>
-              <label htmlFor="cpf-szukasz" className="sr-only">Czego szukasz?</label>
+              <label htmlFor="cpf-szukasz" className="sr-only">W czym możemy pomóc?</label>
               <select
                 {...register("szukasz")}
                 id="cpf-szukasz"
@@ -187,7 +187,7 @@ export function ContactPageForm() {
                 aria-describedby={errors.szukasz ? "cpf-szukasz-error" : undefined}
                 className={`${inputClass} text-gray-700`}
               >
-                <option value="" disabled>Czego szukasz? *</option>
+                <option value="" disabled>W czym możemy pomóc? *</option>
                 <option value="kupno">Chcę kupić nieruchomość</option>
                 <option value="sprzedaz">Chcę sprzedać nieruchomość</option>
                 <option value="wynajem">Szukam mieszkania do wynajęcia</option>
@@ -223,7 +223,7 @@ export function ContactPageForm() {
 
             <p className="text-gray-400 text-xs text-center">
               Dane są przetwarzane zgodnie z{" "}
-              <a href="/rodo" className="underline hover:text-gray-600">klauzulą RODO</a>.
+              <a href="/rodo" className="underline hover:text-gray-600">klauzulą informacyjną RODO</a>.
             </p>
           </form>
         )}

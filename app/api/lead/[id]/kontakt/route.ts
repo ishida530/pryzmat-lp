@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { markContacted } from "@/lib/leads/store";
 import { verifyLeadToken } from "@/lib/leads/token";
 
-// Link „Skontaktowałem się” z maila z kartą zgłoszenia: zapisuje leads.contacted_at
+// Link „Kontakt nawiązany” z maila z kartą zgłoszenia: zapisuje leads.contacted_at
 // (pomiar czasu reakcji, SPEC §1.9). Podpisany token zamiast logowania.
 // GET tylko pokazuje przycisk, zapis robi POST — skanery linków w poczcie (Outlook, Gmail)
 // otwierają linki same i inaczej zaznaczałyby kontakt, zanim ktokolwiek zadzwonił.
@@ -25,17 +25,17 @@ function valid(id: string, token: string) {
 
 export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
   const token = request.nextUrl.searchParams.get("t") ?? "";
-  if (!valid(params.id, token)) return page("Nieprawidłowy link", text("Ten link nie pasuje do żadnego zgłoszenia."), 403);
+  if (!valid(params.id, token)) return page("Nieprawidłowy link", text("Link jest nieprawidłowy albo niepełny. Otwórz go ponownie z maila z kartą zgłoszenia."), 403);
   return page(
     "Kontakt z klientem",
-    `${text("Potwierdź, że rozmawiałeś albo napisałeś do klienta. Zapisujemy czas reakcji.")}
-     <form method="post"><button type="submit" style="background:#15803D;color:#fff;border:0;padding:12px 20px;border-radius:8px;font-weight:700;font-size:16px;cursor:pointer">✓ Tak, skontaktowałem się</button></form>`
+    `${text("Potwierdź pierwszy kontakt z klientem (rozmowa albo wysłany SMS). Zapisujemy czas reakcji.")}
+     <form method="post"><button type="submit" style="background:#15803D;color:#fff;border:0;padding:12px 20px;border-radius:8px;font-weight:700;font-size:16px;cursor:pointer">✓ Kontakt nawiązany</button></form>`
   );
 }
 
 export async function POST(request: NextRequest, { params }: { params: { id: string } }) {
   const token = request.nextUrl.searchParams.get("t") ?? "";
-  if (!valid(params.id, token)) return page("Nieprawidłowy link", text("Ten link nie pasuje do żadnego zgłoszenia."), 403);
+  if (!valid(params.id, token)) return page("Nieprawidłowy link", text("Link jest nieprawidłowy albo niepełny. Otwórz go ponownie z maila z kartą zgłoszenia."), 403);
   try {
     const result = await markContacted(params.id);
     if (result === "missing") return page("Nie znaleziono", text("Zgłoszenie nie istnieje albo zostało usunięte."), 404);

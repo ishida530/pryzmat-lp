@@ -158,7 +158,7 @@ export function Contact() {
                 </div>
 
                 <div>
-                  <label htmlFor="contact-szukasz" className="sr-only">Czego szukasz?</label>
+                  <label htmlFor="contact-szukasz" className="sr-only">W czym możemy pomóc?</label>
                   <select
                     {...register("szukasz")}
                     id="contact-szukasz"
@@ -168,11 +168,11 @@ export function Contact() {
                     className={`${inputClass} text-gray-700`}
                   >
                     <option value="" disabled>
-                      Czego szukasz? *
+                      W czym możemy pomóc? *
                     </option>
                     <option value="kupno">Chcę kupić nieruchomość</option>
                     <option value="sprzedaz">Chcę sprzedać nieruchomość</option>
-                    <option value="wynajem">Szukam wynajmu</option>
+                    <option value="wynajem">Szukam mieszkania do wynajęcia</option>
                     <option value="zarzadzanie">
                       Zarządzanie najmem mojego mieszkania
                     </option>
@@ -210,7 +210,7 @@ export function Contact() {
                 <p className="text-gray-400 text-xs text-center">
                   * Pola wymagane. Dane są przetwarzane zgodnie z{" "}
                   <a href="/rodo" className="underline hover:text-gray-600">
-                    polityką RODO
+                    klauzulą informacyjną RODO
                   </a>
                   .
                 </p>

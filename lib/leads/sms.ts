@@ -39,7 +39,8 @@ export function nextCallSlots(now = new Date(), count = 2, minLeadMin = 60): str
     // Drugi termin w inny dzień albo co najmniej 2 h po pierwszym — realny wybór dla klienta.
     if (first && p.day === first.day && p.hour - first.hour < 2) continue;
     const when = p.day === today ? "dziś" : p.day === tomorrow ? "jutro" : WEEKDAY_IN[p.weekday];
-    slots.push(`${when} o ${p.hour}:00`);
+    // Ten sam dzień co pierwszy termin: „jutro o 10:00 albo o 12:00”, bez powtarzania dnia.
+    slots.push(first && p.day === first.day ? `o ${p.hour}:00` : `${when} o ${p.hour}:00`);
     first ??= { day: p.day, hour: p.hour };
   }
   return slots;

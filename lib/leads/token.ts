@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "crypto";
 
-// Podpis linku „Skontaktowałem się” z maila z kartą — bez logowania, ale nie do podrobienia.
+// Podpis linku „Kontakt nawiązany” z maila z kartą — bez logowania, ale nie do podrobienia.
 function secret(): string {
   const s = process.env.LEAD_LINK_SECRET || process.env.CRON_SECRET;
   if (!s) throw new Error("Brak LEAD_LINK_SECRET / CRON_SECRET");

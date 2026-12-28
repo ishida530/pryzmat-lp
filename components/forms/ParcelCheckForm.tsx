@@ -120,7 +120,7 @@ function Result({ result, plan }: { result: MiniResult | null; plan: string }) {
           <p className="font-semibold text-brand-navy">Plan miejscowy (MPZP)</p>
           <p className="text-gray-600 mt-1">
             W krajowej bazie planów nie ma planu miejscowego dla tego miejsca. To jeszcze nic nie przesądza — sprawdzimy w gminie,
-            czy działka leży w obszarze uzupełnienia zabudowy i czy ma warunki zabudowy.
+            czy działka leży w obszarze uzupełnienia zabudowy i czy wydano dla niej decyzję o warunkach zabudowy.
           </p>
         </div>
       ) : null}

@@ -50,7 +50,7 @@ export const COMPANY = {
   hours: {
     weekdays: "Pon–Pt: 9:00–20:00",
     saturday: "Sob: 10:00–15:00",
-    sunday: "Niedz: 9:00-16:00",
+    sunday: "Niedz: 9:00–16:00",
   },
   social: {
     facebook: "https://www.facebook.com/profile.php?id=100063543072260",
