@@ -23,7 +23,7 @@
     "next": "^14.2.35",
     "next-mdx-remote": "^6.0.0",
     "next-sitemap": "^4.2.3",
-    "nodemailer": "^6.9.13",
+    "nodemailer": "^11.4.1",
     "react": "^18",
     "react-dom": "^18",
     "react-hook-form": "^7.51.3",
@@ -32,7 +32,7 @@
   },
   "devDependencies": {
     "@types/node": "^20",
-    "@types/nodemailer": "^6.4.14",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "^18",
     "@types/react-dom": "^18",
     "autoprefixer": "^10.4.19",
