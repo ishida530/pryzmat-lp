@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
+import { BgImage } from "@/components/ui/BgImage";
 import { MapPin, BookOpen } from "lucide-react";
 import { createMetadata } from "@/lib/seo";
 import { getAllPosts } from "@/lib/blog";
@@ -78,13 +78,12 @@ export default function PoradnikPage() {
 
       {/* Page header */}
       <div className="relative overflow-hidden py-14 lg:py-20">
-        <Image
+        <BgImage
           src="https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=1920&q=80"
           alt="Poradnik nieruchomości"
-          fill
           className="object-cover object-center"
+          quality={50}
           priority
-          sizes="100vw"
         />
         <div className="absolute inset-0 bg-brand-dark-navy/90" />
         <div

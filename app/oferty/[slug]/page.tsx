@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { createMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
@@ -45,6 +45,8 @@ export async function generateMetadata({ params }: OfferDetailPageProps): Promis
   // ją z kodem HTTP 200; prawdziwe 404 wymagałoby dynamicParams = false, a wtedy nowe oferty
   // z ASARI nie miałyby stron do następnego builda.
   if (!offer) notFound();
+  // Stary adres z samym numerem (/oferty/{id}) → 308 na adres ze slugiem (raport SEO T13).
+  if (offer.slug && params.slug !== offer.slug) permanentRedirect(`/oferty/${offer.slug}`);
   const priceLabel =
     offer.price > 0
       ? offer.purpose === "sprzedaz"
@@ -492,6 +494,7 @@ async function ListingDetailContent({ offer }: { offer: Offer }) {
 export default async function OfferDetailPage({ params }: OfferDetailPageProps) {
   const offer = await getListingBySlug(params.slug);
   if (!offer) notFound();
+  if (offer.slug && params.slug !== offer.slug) permanentRedirect(`/oferty/${offer.slug}`);
 
   return (
     <div className="min-h-screen bg-gray-50">

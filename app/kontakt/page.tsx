@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { createMetadata } from "@/lib/seo";
-import Image from "next/image";
+import { BgImage } from "@/components/ui/BgImage";
 import { Suspense } from "react";
 import { ContactPageForm } from "@/components/forms/ContactPageForm";
 import { COMPANY } from "@/lib/constants";
@@ -44,14 +44,13 @@ export default function KontaktPage() {
       {/* Header */}
       {/* REPLACE src with actual office/building photo */}
       <section className="relative overflow-hidden py-16 lg:py-24">
-        <Image
+        <BgImage
           src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=1920&q=80"
           alt="Biuro Nieruchomości PRYZMAT — kontakt"
-          fill
           className="object-cover"
           style={{ objectPosition: "center 20%" }}
+          quality={50}
           priority
-          sizes="100vw"
         />
         <div className="absolute inset-0 bg-brand-dark-navy/90" />
         <div

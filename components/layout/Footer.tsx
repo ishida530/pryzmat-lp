@@ -8,6 +8,7 @@ const navLinks = [
   { href: "/zarzadzanie-najmem", label: "Zarządzanie najmem" },
   { href: "/poradnik", label: "Poradnik" },
   { href: "/o-nas", label: "O nas" },
+  { href: "/zespol", label: "Zespół" },
   { href: "/kontakt", label: "Kontakt" },
   { href: "/kontakt?wycena=1", label: "Bezpłatna konsultacja" },
 ];

@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { createMetadata } from "@/lib/seo";
-import Image from "next/image";
 import { OffersClient } from "@/components/sections/OffersClient";
 import { OffersSkeleton } from "@/components/sections/OffersSkeleton";
 import { getAllListings } from "@/lib/db";
@@ -34,16 +33,9 @@ export default function OfertyPage() {
     <div className="min-h-screen bg-gray-50">
 
       {/* Page header */}
-      {/* REPLACE src with actual property/neighborhood photo */}
-      <div className="relative overflow-hidden py-14 lg:py-20">
-        <Image
-          src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=1920&q=80"
-          alt="Oferty nieruchomości Barczewo i Olsztyn"
-          fill
-          className="object-cover object-center"
-          priority
-          sizes="100vw"
-        />
+      {/* Bez zdjęcia: nakładka i tak kryła 90% obrazu z Unsplash, a był on elementem LCP
+          (raport SEO T8). Granatowe tło + gradient wyglądają tak samo. */}
+      <div className="relative overflow-hidden py-14 lg:py-20 bg-brand-navy">
         <div className="absolute inset-0 bg-brand-dark-navy/90" />
         <div
           className="absolute inset-0 pointer-events-none"

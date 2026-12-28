@@ -16,15 +16,16 @@ const navLinks = [
   { href: "/kontakt", label: "Kontakt" },
 ];
 
-/* Inline SVG approximating the PRYZMAT prism logo mark */
+/* Logo: lekka wersja WebP (420 px, ok. 24 KB zamiast 450 KB PNG). Bez `priority` — logo
+   nie jest elementem LCP, a wysoki priorytet odbierał pasmo zdjęciu głównemu. */
 function LogoMark() {
   return (
     <Image
-      src="/logo.png"
+      src="/logo.webp"
       alt="PRYZMAT biuro nieruchomości — logo"
       width={140}
       height={60}
-      priority
+      loading="eager"
     />
   );
 }

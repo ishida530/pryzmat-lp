@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Image from "next/image";
+import { BgImage } from "@/components/ui/BgImage";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -51,14 +51,13 @@ export function Hero() {
   return (
     <section className="relative overflow-hidden" aria-labelledby="hero-heading">
       {/* Full-width background property photo — REPLACE with actual local property photo */}
-      <Image
-        src="https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=1920&q=80"
-        alt="Nieruchomości w Olsztynie i okolicach"
-        fill
-        className="object-cover object-center"
-        priority
-        sizes="100vw"
-      />
+      <BgImage
+          src="https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=1920&q=80"
+          alt="Nieruchomości w Olsztynie i okolicach"
+          className="object-cover object-center"
+          quality={70}
+          priority
+        />
 
       {/* Gradient overlay: dark on left for text, fades right */}
       <div className="absolute inset-0 bg-gradient-to-r from-brand-dark-navy/95 via-brand-dark-navy/85 to-brand-navy/70" />
@@ -156,8 +155,7 @@ export function Hero() {
 
           {/* ── Right column: 2/5 — lead card ── */}
           <div
-            className="lg:col-span-2 order-2 lg:order-2 animate-fade-in"
-            style={{ animationDelay: "300ms" }}
+            className="lg:col-span-2 order-2 lg:order-2 animate-rise-in"
           >
             {/* FAZA 3: Replace this card with AI chatbot widget */}
             <div className="bg-white rounded-2xl shadow-2xl p-7 lg:p-8">

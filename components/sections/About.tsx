@@ -56,7 +56,7 @@ export function About() {
             style={inView ? { animationDelay: "0ms" } : undefined}
           >
             <Image
-              src="/images/pryzmat-miejsce.jpeg"
+              src="/images/pryzmat-miejsce.webp"
               alt="Biuro Nieruchomości PRYZMAT — Barczewo"
               fill
               className="object-cover"

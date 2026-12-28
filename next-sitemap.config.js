@@ -7,6 +7,9 @@ module.exports = {
       { userAgent: "*", allow: "/" },
     ],
     // Oferty z bazy — generowane na żywo przez app/sitemap-oferty.xml/route.ts.
+    // Bez linii "Host:" (dyrektywa Yandexa, Google ją ignoruje; raport SEO T4).
+    transformRobotsTxt: async (_config, robotsTxt) =>
+      robotsTxt.replace(/# Host\r?\nHost: [^\r\n]*\r?\n\r?\n?/, ""),
     additionalSitemaps: [
       `${(process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL || "https://www.marzdom.pl").replace(/\/+$/, "")}/sitemap-oferty.xml`,
     ],
@@ -19,6 +22,8 @@ module.exports = {
     "/polityka-prywatnosci",
     "/rodo",
     "/sitemap-oferty.xml",
+    // Oferty są tylko w sitemap-oferty.xml (generowanej z bazy), bez duplikatów w sitemap-0.xml.
+    "/oferty/*",
     "/llms.txt",
     // Obrazki podglądu linków to nie strony — nie mają być w mapie.
     "/opengraph-image",
@@ -77,7 +82,9 @@ module.exports = {
       loc: path,
       changefreq: path === "/" || path === "/oferty" ? "daily" : "weekly",
       priority: priorities[path] ?? 0.6,
-      lastmod: new Date().toISOString(),
+      // Bez lastmod = czas builda: każdy deploy "zmieniał" wszystkie strony, przez co Google
+      // przestaje ufać tej dacie. Artykuły dostają datę publikacji w additionalPaths.
+      lastmod: undefined,
     };
   },
 };

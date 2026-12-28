@@ -47,10 +47,16 @@ const config: Config = {
           "0%":   { opacity: "0" },
           "100%": { opacity: "1" },
         },
+        // Bez opacity: element jest widoczny od pierwszej klatki, więc nie opóźnia LCP.
+        riseIn: {
+          "0%":   { transform: "translateY(12px)" },
+          "100%": { transform: "translateY(0)" },
+        },
       },
       animation: {
         "fade-up": "fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both",
         "fade-in": "fadeIn 0.45s ease-out both",
+        "rise-in": "riseIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both",
       },
     },
   },

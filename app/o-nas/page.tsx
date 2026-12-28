@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { createMetadata } from "@/lib/seo";
 import Image from "next/image";
+import { BgImage } from "@/components/ui/BgImage";
 import Link from "next/link";
 import { Award, Users, MapPin, Phone } from "lucide-react";
 import { COMPANY } from "@/lib/constants";
@@ -74,13 +75,12 @@ export default function ONasPage() {
 
       {/* Header */}
       <section className="relative overflow-hidden py-20 lg:py-28">
-        <Image
+        <BgImage
           src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1920&q=80"
           alt="Biuro Nieruchomości PRYZMAT — sprzedaż i wynajem nieruchomości"
-          fill
           className="object-cover object-center"
+          quality={50}
           priority
-          sizes="100vw"
         />
         <div className="absolute inset-0 bg-brand-dark-navy/88" />
         <div className="absolute inset-0 bg-brand-dark-navy/90" />
@@ -113,7 +113,7 @@ export default function ONasPage() {
 
             <div className="aspect-[4/3] rounded-2xl overflow-hidden relative">
               <Image
-                src="/images/pryzmat-miejsce.jpeg"
+                src="/images/pryzmat-miejsce.webp"
                 alt="Biuro Nieruchomości PRYZMAT — siedziba w Barczewie"
                 fill
                 className="object-cover object-center"
