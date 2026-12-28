@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import type { Offer } from "@/components/sections/OffersClient";
+import { cleanListingText, replaceOldDomains } from "./listing-text";
 
 const BASE_URL = "https://api.asari.pro/site";
 
@@ -193,14 +194,8 @@ export function stripHtml(html: string): string {
     .trim();
 }
 
-// Stare domeny biura w treściach z ASARI → www.marzdom.pl (reszta ścieżki zostaje).
-// Pomija adresy e-mail (znak @ przed domeną) i hashtag #pryzmatnieruchomosci (brak ".pl").
-const OLD_DOMAIN_RE =
-  /(?<![\w.@/-])(?:https?:\/\/)?(?:www\.)?(?:pryzmatnieruchomosci|nieruchomoscipryzmat)\.pl(?![\w-])/gi;
-
-export function replaceOldDomains(text: string): string {
-  return text.replace(OLD_DOMAIN_RE, "www.marzdom.pl");
-}
+// Czyszczenie tekstów (stara domena, stopka biura) — wspólne z odczytem w lib/db.ts.
+export { replaceOldDomains, cleanListingText } from "./listing-text";
 
 // ---------------------------------------------------------------------------
 // Slug helpers
@@ -255,7 +250,7 @@ export function mapToOffer(listing: AsariListing): Offer {
   const imageUrl     = photoIds.length > 0 ? asariImageUrl(photoIds[0])     : undefined;
   const thumbnailUrl = photoIds.length > 0 ? asariThumbnailUrl(photoIds[0]) : undefined;
 
-  const description = listing.description ? replaceOldDomains(stripHtml(listing.description)) : "";
+  const description = listing.description ? cleanListingText(stripHtml(listing.description)) : "";
 
   const features = [
     ...lotFeature,

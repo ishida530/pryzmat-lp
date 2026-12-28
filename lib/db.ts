@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { sql, sqlCached } from "./neon";
 import type { Offer } from "@/components/sections/OffersClient";
+import { cleanListingText, replaceOldDomains } from "./listing-text";
 
 // ─── Typ wiersza z bazy ──────────────────────────────────────────────────────
 // Kolumny `numeric` przychodzą z Neona jako string — stąd Number() w toOffer.
@@ -41,8 +42,9 @@ function toOffer(row: DbListing): Offer {
     listingId:      row.listing_id    ?? undefined,
     type:           row.type,
     purpose:        row.purpose as "sprzedaz" | "wynajem",
-    title:          row.title,
-    description:    row.description,
+    // Czyszczone przy odczycie, żeby objąć też stare rekordy, których sync nie aktualizuje (T6).
+    title:          replaceOldDomains(row.title ?? ""),
+    description:    cleanListingText(row.description),
     location:       row.location,
     price:          Number(row.price),
     priceM2:        row.price_m2      != null ? Number(row.price_m2) : undefined,
