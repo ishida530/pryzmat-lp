@@ -35,7 +35,7 @@ export const PRIORITY_DEADLINE: Record<Priority, string> = {
   goracy: "oddzwoń w ciągu 1 godziny (poza godzinami pracy: zaraz po otwarciu biura)",
   cieply: "kontakt tego samego dnia roboczego",
   zimny: "kontakt najpóźniej następnego dnia — tyle obiecujemy klientowi",
-  spam: "prawdopodobnie spam — sprawdź i zignoruj",
+  spam: "prawdopodobnie spam — przejrzyj; jeśli to reklama, zignoruj",
 };
 
 export const INTENT_LABEL: Record<Intent, string> = {
@@ -83,17 +83,17 @@ function questionsFor(intent: Intent, propertyType: string | null): string[] {
       ? [
           "Gdzie dokładnie: miejscowość i numer działki?",
           "Czy jest księga wieczysta i jeden właściciel?",
-          "Czy jest dojazd do drogi publicznej i warunki zabudowy lub plan?",
+          "Czy działka ma dostęp do drogi publicznej? Czy jest plan miejscowy albo decyzja o warunkach zabudowy?",
         ]
       : [
           "Gdzie i jaki metraż?",
-          "Czy jest księga wieczysta, kredyt na nieruchomości?",
+          "Czy jest księga wieczysta? Czy na nieruchomości jest hipoteka (kredyt)?",
           "Kiedy chce sprzedać i jakiej ceny oczekuje?",
         ];
   }
   if (intent === "kupno") {
     return [
-      "Jaki budżet i czy finansowanie gotówką czy kredytem?",
+      "Jaki budżet? Gotówka czy kredyt?",
       "W jakim terminie chce kupić?",
       "Czy pomóc z kredytem (bezpłatna pomoc kredytowa)?",
     ];
@@ -203,7 +203,7 @@ export function scoreParcelLead(plan: ParcelPlan, notes: string, parcelLabel: st
       priority: "zimny",
       intent: "inne",
       reasons: ["chce budować na działce"],
-      questions: ["Czy działka jest już jego, czy dopiero ją kupuje?", "Czy potrzebuje pomocy z warunkami zabudowy lub dokumentami?", "Czy rozważa kredyt (bezpłatna pomoc kredytowa)?"],
+      questions: ["Czy klient jest już właścicielem działki, czy dopiero ją kupuje?", "Czy potrzebuje pomocy z warunkami zabudowy lub dokumentami?", "Czy rozważa kredyt (bezpłatna pomoc kredytowa)?"],
     };
   }
   return {

@@ -70,7 +70,7 @@ export function paszportSection(r: MiniResult, plan: string, marketingConsent: b
   const p = r.parcel;
   lines.push(
     p
-      ? `Działka: ${p.region} ${p.number} (gm. ${p.commune}), ID ${p.id}, ok. ${p.areaM2?.toLocaleString("pl-PL") ?? "?"} m² z geometrii ULDK. Mapa: ${p.geoportalUrl}`
+      ? `Działka: ${p.region} ${p.number} (gm. ${p.commune}), ID ${p.id}, ${p.areaM2 ? `ok. ${p.areaM2.toLocaleString("pl-PL")} m² z geometrii ULDK` : "powierzchnia: brak danych w ULDK"}. Mapa: ${p.geoportalUrl}`
       : `Działka: ${NOT_FOUND_NOTE[r.parcelStatus] ?? "brak danych"}`
   );
   lines.push(`Plan ogólny (${r.gmina}): ${r.generalPlan?.summary ?? "gmina spoza listy — sprawdź w BIP"}`);

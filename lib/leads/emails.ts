@@ -59,7 +59,7 @@ export function cardText(
     card.offer ? `Oferta: ${card.offer.title} (${priceLabel(card.offer.price)}) ${COMPANY.website}/oferty/${card.offer.slug}` : "",
     card.questions.length ? `Dopytaj:\n- ${card.questions.join("\n- ")}` : "",
     `Szkic SMS:\n${sms}`,
-    `Skontaktowałem się: ${contactedUrl}`,
+    `Kontakt nawiązany (kliknij po pierwszym kontakcie): ${contactedUrl}`,
     extra ? `\n${extra.text}` : "",
     "",
     ...Object.entries(payload)
@@ -113,7 +113,7 @@ export function cardHtml(
       <div style="margin:16px 0 4px">
         ${button(`tel:${phone}`, "Zadzwoń teraz", "#1B3A6B")}
         ${button(`sms:${phone}?&body=${encodeURIComponent(sms)}`, "Odpisz SMS-em", "#2E6EC5")}
-        ${button(contactedUrl, "✓ Skontaktowałem się", "#15803D")}
+        ${button(contactedUrl, "✓ Kontakt nawiązany", "#15803D")}
       </div>
       ${questions}
       <p style="margin:16px 0 4px;font-weight:700;color:#1B3A6B">Szkic SMS (sprawdź przed wysłaniem)</p>
@@ -122,7 +122,7 @@ export function cardHtml(
       <hr style="border:none;border-top:1px solid #f3f4f6;margin:20px 0" />
       <p style="margin:0 0 6px;font-weight:700;color:#1B3A6B">Treść zgłoszenia</p>
       <table style="border-collapse:collapse;width:100%">${rows}</table>
-      <p style="margin:16px 0 0;font-size:11px;color:#9ca3af">Formularz na ${COMPANY.website} · ${new Date().toLocaleString("pl-PL", { timeZone: "Europe/Warsaw" })}. Kliknij „Skontaktowałem się” po rozmowie — tak mierzymy czas reakcji.</p>
+      <p style="margin:16px 0 0;font-size:11px;color:#9ca3af">Formularz na ${COMPANY.website} · ${new Date().toLocaleString("pl-PL", { timeZone: "Europe/Warsaw" })}. Kliknij „Kontakt nawiązany” po pierwszym kontakcie z klientem (rozmowa albo wysłany SMS) — tak mierzymy czas reakcji.</p>
     </div>
   </div>`;
 }

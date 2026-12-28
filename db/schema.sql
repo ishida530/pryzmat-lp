@@ -93,7 +93,7 @@ create index if not exists idx_articles_status on articles (status);
 
 -- ─── Kontakty z kanałów strony (pomiar: skąd przychodzą klienci) ────────────
 -- Zapisywane przez /api/zdarzenie (klik w telefon / WhatsApp) i /api/kontakt (wysłany formularz).
--- Bez danych osobowych: tylko rodzaj kontaktu, podstrona i źródło wejścia.
+-- Bez danych osobowych: tylko rodzaj kontaktu, podstrona i źródło wejścia. Usuwane po 24 miesiącach (cron).
 create table if not exists contact_events (
   id          bigserial   primary key,
   type        text        not null,   -- 'tel' | 'whatsapp' | 'formularz'
@@ -103,7 +103,8 @@ create table if not exists contact_events (
 );
 create index if not exists contact_events_created_at_idx on contact_events (created_at desc);
 -- ─── Zgłoszenia z formularzy (karta zgłoszenia, docs/SPEC-paszport-dzialki-i-agent-zgloszen.md §1) ───
--- Dane osobowe: przechowywane do delete_after (3 lata), patrz polityka prywatności.
+-- Dane osobowe: przechowywane do delete_after (12 miesięcy od zgłoszenia), patrz /rodo i polityka prywatności.
+-- Usuwa je codzienny cron /api/cron/zgloszenia (poza outcome = 'umowa').
 create table if not exists leads (
   id                 uuid        primary key default gen_random_uuid(),
   created_at         timestamptz not null default now(),
@@ -122,7 +123,9 @@ create table if not exists leads (
   ip_hash            text        not null default '',          -- do limitu zgłoszeń, bez surowego IP
   contacted_at       timestamptz,
   outcome            text,                                     -- spotkanie | umowa | brak | nieaktualne
-  delete_after       date        not null default (now() + interval '3 years')::date
+  delete_after       date        not null default (now() + interval '12 months')::date
 );
 create index if not exists leads_created_at_idx on leads (created_at desc);
 create index if not exists leads_ip_hash_idx on leads (ip_hash, created_at desc);
+-- Retencja 12 miesięcy (dawniej 3 lata) — dla tabel utworzonych wcześniej, zob. db/migracja-retencja-12m.sql.
+alter table leads alter column delete_after set default (now() + interval '12 months')::date;

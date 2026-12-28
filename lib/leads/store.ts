@@ -3,6 +3,7 @@ import type { LeadCard } from "./rules";
 
 // Zapis zgłoszeń w tabeli `leads` (db/schema.sql). Żadna funkcja nie rzuca — awaria bazy
 // nie może zgubić zgłoszenia, które i tak idzie mailem i do ASARI.
+// Retencja: 12 miesięcy od zgłoszenia (delete_after), tak jak w /rodo i /polityka-prywatnosci.
 
 export async function insertLead(lead: {
   id: string;
@@ -18,10 +19,10 @@ export async function insertLead(lead: {
 }): Promise<boolean> {
   try {
     await sql`
-      insert into leads (id, source, page_path, listing_id, name, phone, email, payload, card, priority, ip_hash)
+      insert into leads (id, source, page_path, listing_id, name, phone, email, payload, card, priority, ip_hash, delete_after)
       values (${lead.id}, ${lead.source}, ${lead.pagePath}, ${lead.listingId}, ${lead.name}, ${lead.phone},
               ${lead.email}, ${JSON.stringify(lead.payload)}::jsonb, ${JSON.stringify(lead.card)}::jsonb,
-              ${lead.card.priority}, ${lead.ipHash})
+              ${lead.card.priority}, ${lead.ipHash}, (now() + interval '12 months')::date)
     `;
     return true;
   } catch (err) {
@@ -62,4 +63,19 @@ export async function markContacted(id: string): Promise<"ok" | "already" | "mis
   if (rows.length > 0) return "ok";
   const exists = await sql`select 1 from leads where id = ${id}`;
   return exists.length > 0 ? "already" : "missing";
+}
+
+// Retencja (wołane codziennie z /api/cron/zgloszenia): usuwa zgłoszenia po delete_after,
+// z wyjątkiem tych z zawartą umową (outcome = 'umowa' — te podlegają okresom z umowy pośrednictwa),
+// oraz zdarzenia kontaktu starsze niż 24 miesiące. Zwraca liczbę usuniętych wierszy.
+export async function purgeExpired(): Promise<{ leads: number; events: number }> {
+  const [leads, events] = await Promise.all([
+    sql`
+      delete from leads
+      where delete_after < current_date and outcome is distinct from 'umowa'
+      returning 1
+    `,
+    sql`delete from contact_events where created_at < now() - interval '24 months' returning 1`,
+  ]);
+  return { leads: leads.length, events: events.length };
 }

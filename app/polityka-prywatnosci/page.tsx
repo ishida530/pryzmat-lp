@@ -23,7 +23,7 @@ export default function PolitykaPrywatnosci() {
             Polityka prywatności
           </h1>
           <p className="text-gray-300 mt-3">
-            Ostatnia aktualizacja: styczeń 2025
+            Ostatnia aktualizacja: grudzień 2026
           </p>
         </div>
       </section>
@@ -52,8 +52,11 @@ export default function PolitykaPrywatnosci() {
           </h2>
           <p className="text-gray-600 leading-relaxed">
             Za pośrednictwem formularzy kontaktowych zbieramy: imię, numer
-            telefonu oraz opcjonalnie adres e-mail i treść wiadomości. Dane
-            podane są dobrowolnie i służą wyłącznie do odpowiedzi na Twoje
+            telefonu oraz opcjonalnie adres e-mail i treść wiadomości. W
+            formularzu „Sprawdź swoją działkę” dodatkowo: gminę i oznaczenie
+            działki, identyfikator działki z rejestru GUGiK, to, co planujesz
+            zrobić z działką, uwagi oraz informację o zgodzie marketingowej.
+            Dane podane są dobrowolnie i służą do odpowiedzi na Twoje
             zapytanie.
           </p>
 
@@ -62,22 +65,52 @@ export default function PolitykaPrywatnosci() {
           </h2>
           <p className="text-gray-600 leading-relaxed">
             Twoje dane przetwarzamy w celu odpowiedzi na zapytanie (art. 6 ust.
-            1 lit. b RODO — wykonanie umowy / podjęcie działań na żądanie osoby)
-            oraz w celach marketingowych na podstawie zgody (art. 6 ust. 1 lit.
-            a RODO).
+            1 lit. b RODO — wykonanie umowy / podjęcie działań na żądanie osoby),
+            w celu uporządkowania zgłoszeń i pomiaru czasu odpowiedzi (art. 6
+            ust. 1 lit. f RODO — prawnie uzasadniony interes) oraz w celach
+            marketingowych na podstawie zgody (art. 6 ust. 1 lit. a RODO).
+          </p>
+          <p className="text-gray-600 leading-relaxed mt-3">
+            Zgoda marketingowa w formularzu „Sprawdź swoją działkę” („Chcę od
+            czasu do czasu dostać SMS lub e-mail o zmianach w planie gminy i na
+            rynku działek”) jest nieobowiązkowa. Bez niej obsłużymy zgłoszenie
+            tak samo. Zgodę możesz wycofać w każdej chwili, pisząc na{" "}
+            <a href={`mailto:${COMPANY.email}`} className="text-brand-blue hover:underline">
+              {COMPANY.email}
+            </a>{" "}
+            albo dzwoniąc pod {COMPANY.phoneDisplay}.
           </p>
 
           <h2 className="text-xl font-bold text-brand-navy mt-8 mb-4">
-            4. Okres przechowywania danych
+            4. Odbiorcy danych
           </h2>
           <p className="text-gray-600 leading-relaxed">
-            Dane przechowujemy przez okres niezbędny do realizacji usługi,
-            maksymalnie 3 lata od ostatniego kontaktu, chyba że obowiązek
-            prawny wymaga dłuższego okresu przechowywania.
+            Dane przekazujemy wyłącznie podmiotom, które świadczą dla nas usługi,
+            w zakresie niezbędnym do ich wykonania, na podstawie umów
+            powierzenia: ASARI CRM (system do obsługi klientów biura), Vercel
+            (hosting strony i formularzy), Neon (baza danych zgłoszeń) oraz OVH
+            (poczta e-mail). W razie transakcji — za Twoją wiedzą — także
+            kancelarii notarialnej lub doradcy kredytowemu, a organom publicznym
+            tylko wtedy, gdy wymagają tego przepisy. Nie sprzedajemy danych.
+          </p>
+          <p className="text-gray-600 leading-relaxed mt-3">
+            Dane przechowujemy na serwerach w Unii Europejskiej (Frankfurt) i przesyłamy w formie zaszyfrowanej (HTTPS, szyfrowane połączenia z bazą i pocztą); dostawcy szyfrują je także na dyskach. Część dostawców (Vercel, Neon) ma siedzibę w USA — ewentualne przekazanie danych poza Europejski Obszar Gospodarczy zabezpieczają standardowe klauzule umowne zatwierdzone przez Komisję Europejską.
           </p>
 
           <h2 className="text-xl font-bold text-brand-navy mt-8 mb-4">
-            5. Twoje prawa
+            5. Okres przechowywania danych
+          </h2>
+          <p className="text-gray-600 leading-relaxed">
+            Dane z formularzy przechowujemy 12 miesięcy od wysłania zgłoszenia,
+            a potem automatycznie je usuwamy — chyba że doszło do zawarcia
+            umowy pośrednictwa (wtedy przez czas trwania umowy i 5 lat od jej
+            zakończenia lub dłużej, jeśli wymagają tego przepisy). Dane
+            przetwarzane na podstawie zgody — do jej wycofania, nie dłużej niż
+            12 miesięcy od zgłoszenia.
+          </p>
+
+          <h2 className="text-xl font-bold text-brand-navy mt-8 mb-4">
+            6. Twoje prawa
           </h2>
           <p className="text-gray-600 leading-relaxed">
             Przysługuje Ci prawo dostępu do danych, ich sprostowania, usunięcia,
@@ -91,7 +124,7 @@ export default function PolitykaPrywatnosci() {
           </p>
 
           <h2 className="text-xl font-bold text-brand-navy mt-8 mb-4">
-            6. Pliki cookies
+            7. Pliki cookies
           </h2>
           <p className="text-gray-600 leading-relaxed">
             Strona może używać plików cookies do prawidłowego funkcjonowania.
@@ -101,7 +134,7 @@ export default function PolitykaPrywatnosci() {
           </p>
 
           <h2 className="text-xl font-bold text-brand-navy mt-8 mb-4">
-            7. Kontakt w sprawach ochrony danych
+            8. Kontakt w sprawach ochrony danych
           </h2>
           <p className="text-gray-600 leading-relaxed">
             W sprawach dotyczących ochrony danych osobowych możesz kontaktować

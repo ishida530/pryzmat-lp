@@ -4,6 +4,10 @@
     {
       "path": "/api/sync",
       "schedule": "0 4 * * *"
+    },
+    {
+      "path": "/api/cron/zgloszenia",
+      "schedule": "0 6 * * *"
     }
   ]
 }
