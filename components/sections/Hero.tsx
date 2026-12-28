@@ -185,6 +185,15 @@ export function Hero() {
                       aria-label="Formularz kontaktowy"
                       className="space-y-3.5"
                     >
+              {/* Honeypot przeciw botom — patrz /api/kontakt */}
+              <input
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="absolute -left-[9999px] h-0 w-0 opacity-0"
+                {...register("website")}
+              />
                       {/* Imię + Telefon — side by side */}
                       <div className="grid grid-cols-2 gap-3">
                         <div>

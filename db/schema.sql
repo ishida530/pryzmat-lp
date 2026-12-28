@@ -90,3 +90,15 @@ create table if not exists articles (
 );
 
 create index if not exists idx_articles_status on articles (status);
+
+-- ─── Kontakty z kanałów strony (pomiar: skąd przychodzą klienci) ────────────
+-- Zapisywane przez /api/zdarzenie (klik w telefon / WhatsApp) i /api/kontakt (wysłany formularz).
+-- Bez danych osobowych: tylko rodzaj kontaktu, podstrona i źródło wejścia.
+create table if not exists contact_events (
+  id          bigserial   primary key,
+  type        text        not null,   -- 'tel' | 'whatsapp' | 'formularz'
+  path        text        not null default '',
+  source      text        not null default '',   -- utm_source, domena odsyłająca albo 'direct'
+  created_at  timestamptz not null default now()
+);
+create index if not exists contact_events_created_at_idx on contact_events (created_at desc);

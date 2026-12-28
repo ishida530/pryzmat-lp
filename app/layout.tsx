@@ -4,6 +4,8 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { MobileContactBar } from "@/components/layout/MobileContactBar";
+import { ContactTracker } from "@/components/analytics/ContactTracker";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { COMPANY } from "@/lib/constants";
 
@@ -43,12 +45,14 @@ export default function RootLayout({
 }) {
   return (
     <html lang="pl" className={inter.variable}>
-      <body className={`${inter.className} min-h-screen flex flex-col`}>
+      <body className={`${inter.className} min-h-screen flex flex-col pb-16 lg:pb-0`}>
         <Navbar />
         <main className="flex-1">
           <PageTransition>{children}</PageTransition>
         </main>
         <Footer />
+        <MobileContactBar />
+        <ContactTracker />
       </body>
     </html>
   );

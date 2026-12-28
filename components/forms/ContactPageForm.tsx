@@ -113,6 +113,15 @@ export function ContactPageForm() {
           </div>
         ) : (
           <form onSubmit={handleSubmit(onSubmit)} noValidate aria-label="Formularz kontaktowy" className="space-y-4">
+              {/* Honeypot przeciw botom — patrz /api/kontakt */}
+              <input
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="absolute -left-[9999px] h-0 w-0 opacity-0"
+                {...register("website")}
+              />
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="cpf-imie" className="sr-only">Imię</label>

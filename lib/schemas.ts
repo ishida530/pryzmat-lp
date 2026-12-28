@@ -14,6 +14,7 @@ export const leadFormSchema = z.object({
   cel: z.enum(["sprzedaz", "wynajem", "zarzadzanie"], {
     errorMap: () => ({ message: "Wybierz cel" }),
   }),
+  website: z.string().optional(), // honeypot
 });
 
 export type LeadFormData = z.infer<typeof leadFormSchema>;
@@ -33,6 +34,7 @@ export const contactFormSchema = z.object({
     errorMap: () => ({ message: "Wybierz czego szukasz" }),
   }),
   wiadomosc: z.string().optional(),
+  website: z.string().optional(), // honeypot
 });
 
 export type ContactFormData = z.infer<typeof contactFormSchema>;

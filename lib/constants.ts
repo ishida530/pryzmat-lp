@@ -16,6 +16,8 @@ export const COMPANY = {
   },
   phone: "+48503397360",
   phoneDisplay: "+48 503 397 360",
+  // WhatsApp na tym samym numerze co telefon (decyzja właściciela 28.12.2026).
+  whatsapp: `https://wa.me/48503397360?text=${encodeURIComponent("Dzień dobry, piszę ze strony marzdom.pl.")}`,
   email: "biuro@marzdom.pl",
   // Adres używany w canonical, sitemap i podglądach linków. Zmiana domeny = NEXT_PUBLIC_SITE_URL na Vercelu.
   website: (process.env.NEXT_PUBLIC_SITE_URL || "https://www.marzdom.pl").replace(/\/+$/, ""),

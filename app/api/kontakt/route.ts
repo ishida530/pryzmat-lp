@@ -1,12 +1,29 @@
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { COMPANY } from "@/lib/constants";
+import { recordContactEvent } from "@/lib/contact-events";
+import { sendMessage } from "@/lib/telegram";
 
-// Creates a lead in ASARI CRM. Never throws; gives up after 5 s.
-async function createAsariLead(body: Record<string, string>) {
+// Alarm, gdy mail ze zgłoszeniem nie wyszedł. Działa tylko z TELEGRAM_BOT_TOKEN i TELEGRAM_CHAT_ID
+// w Vercelu; bez nich zostaje console.error w logach. Nigdy nie rzuca.
+async function alertMailFailure(body: Record<string, string>, error: unknown) {
+  console.error("[KONTAKT] Mail ze zgłoszeniem NIE wyszedł:", error, "\n", buildText(body));
+  if (!process.env.TELEGRAM_BOT_TOKEN || !process.env.TELEGRAM_CHAT_ID) return;
+  try {
+    await sendMessage(
+      process.env.TELEGRAM_CHAT_ID,
+      `⚠️ <b>Formularz: mail nie wyszedł</b>\n${escapeHtml(buildText(body))}\n\nBłąd: ${escapeHtml(String(error)).slice(0, 300)}`
+    );
+  } catch (err) {
+    console.error("[KONTAKT] Alarm Telegram też nie wyszedł:", err);
+  }
+}
+
+// Creates a lead in ASARI CRM. Never throws; gives up after 5 s. Zwraca true, gdy lead powstał.
+async function createAsariLead(body: Record<string, string>): Promise<boolean> {
   const userId = process.env.ASARI_USER_ID;
   const token  = process.env.ASARI_TOKEN;
-  if (!userId || !token) return;
+  if (!userId || !token) return false;
 
   try {
     // firstName / lastName: split on first space if possible
@@ -38,13 +55,14 @@ async function createAsariLead(body: Record<string, string>) {
       const json = await res.json();
       if (json.success) {
         console.log("[ASARI lead] created customer id:", json.data);
-      } else {
-        console.warn("[ASARI lead] API error:", json.error);
+        return true;
       }
+      console.warn("[ASARI lead] API error:", json.error);
     }
   } catch (err) {
     console.warn("[ASARI lead] request failed:", err);
   }
+  return false;
 }
 
 // Treść formularza pochodzi od obcych osób — bez tego HTML z wiadomości trafiłby do skrzynki biura.
@@ -118,6 +136,12 @@ export async function POST(request: NextRequest) {
   try {
     // Tylko znane pola i tylko teksty — reszta żądania jest ignorowana.
     const raw = await request.json();
+
+    // Honeypot: pole "website" jest niewidoczne dla ludzi, wypełniają je tylko boty.
+    // Udajemy sukces, żeby bot nie próbował dalej.
+    if (typeof raw?.website === "string" && raw.website.trim() !== "") {
+      return NextResponse.json({ success: true });
+    }
     const body: Record<string, string> = {};
     for (const key of Object.keys(fieldLabels)) {
       if (typeof raw?.[key] === "string") body[key] = raw[key].trim().slice(0, 5000);
@@ -138,6 +162,11 @@ export async function POST(request: NextRequest) {
     const smtpReady =
       process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS;
 
+    // Lead w ASARI równolegle z mailem — awaria poczty nie gubi zgłoszenia.
+    // Czekamy na oba: na Vercelu funkcja może zostać zatrzymana zaraz po odpowiedzi.
+    const asariLead = createAsariLead(body);
+    let mailSent = false;
+
     if (smtpReady) {
       const transporter = nodemailer.createTransport({
         host: process.env.SMTP_HOST,
@@ -156,7 +185,10 @@ export async function POST(request: NextRequest) {
         subject,
         html: buildHtml(body, subject),
         text: buildText(body),
-      });
+      }).then(
+        () => { mailSent = true; },
+        (error) => alertMailFailure(body, error)
+      );
     } else {
       // Fallback: log to console when SMTP is not configured (dev / staging)
       console.warn(
@@ -168,9 +200,17 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Czekamy na zapis leada: na Vercelu funkcja może zostać zatrzymana zaraz po odpowiedzi.
-    // createAsariLead sam łapie błędy, więc awaria CRM nie psuje formularza.
-    await createAsariLead(body);
+    const asariSaved = await asariLead;
+    await recordContactEvent("formularz", new URL(request.headers.get("referer") ?? COMPANY.website).pathname, body.source);
+
+    // Sukces, jeśli zgłoszenie dotarło gdziekolwiek (mail albo ASARI). Inaczej klient musi wiedzieć,
+    // że ma zadzwonić — nie pokazujemy fałszywego "wysłano".
+    if (smtpReady && !mailSent && !asariSaved) {
+      return NextResponse.json(
+        { error: `Nie udało się wysłać zgłoszenia. Zadzwoń: ${COMPANY.phoneDisplay}.` },
+        { status: 502 }
+      );
+    }
 
     return NextResponse.json({ success: true });
   } catch (error) {

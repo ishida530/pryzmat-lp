@@ -182,8 +182,9 @@ async function ListingDetailContent({ offer }: { offer: Offer }) {
             {/* Title, price, metrics, description */}
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8 mb-8">
               <div className="flex items-start justify-between mb-4">
-                <div>
-                  <h1 className="text-3xl font-extrabold text-brand-navy mb-3">
+                {/* min-w-0 + break-words: długie tytuły z ASARI nie wypychają plakietki poza ekran telefonu */}
+                <div className="min-w-0">
+                  <h1 className="text-3xl font-extrabold text-brand-navy mb-3 break-words">
                     {offer.title}
                   </h1>
                   <div className="flex items-center gap-2 text-gray-600 mb-1">
