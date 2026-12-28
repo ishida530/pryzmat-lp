@@ -12,8 +12,9 @@ export const COMPANY = {
     region: "warmińsko-mazurskie",
     country: "PL",
     full: "Barczewko 126B, 11-010 Barczewo",
-    geoLat: 53.8267,
-    geoLng: 20.6898,
+    // Pinezka z profilu Google (Barczewko 126B), sprawdzona 28.12.2026.
+    geoLat: 53.8408,
+    geoLng: 20.6184,
   },
   phone: "+48503397360",
   phoneDisplay: "+48 503 397 360",
