@@ -39,10 +39,11 @@ export function Contact() {
         setSubmitted(true);
         reset();
       } else {
-        setServerError("Wystąpił błąd. Zadzwoń do nas bezpośrednio.");
+        const body = await res.json().catch(() => ({}));
+        setServerError(body.error ?? `Wystąpił błąd. Zadzwoń: ${COMPANY.phoneDisplay}.`);
       }
     } catch {
-      setServerError("Brak połączenia. Zadzwoń do nas bezpośrednio.");
+      setServerError(`Brak połączenia. Zadzwoń: ${COMPANY.phoneDisplay}.`);
     } finally {
       setLoading(false);
     }
@@ -66,7 +67,7 @@ export function Contact() {
             Skontaktuj się z nami
           </h2>
           <p className="text-gray-500 mt-3 max-w-lg mx-auto text-base">
-            Odpiszemy lub oddzwonimy w ciągu 2 godzin w godzinach pracy biura.
+            {COMPANY.callbackPromise}
           </p>
         </div>
 

@@ -28,8 +28,14 @@ import { buildMiniResult, paszportSection } from "@/lib/geo/paszport";
 
 export const dynamic = "force-dynamic";
 
-const MIN_FILL_MS = 3000;
+const MIN_FILL_MS = 2000; // szybciej: bot albo autouzupełnianie — nie odrzucamy, oznaczamy do sprawdzenia
 const MAX_PER_IP_PER_HOUR = 5;
+// Łączny limit czasu na rejestry — klient czeka na ekranie, a zgłoszenie jest ważniejsze niż mini-wynik.
+const REGISTRY_BUDGET_MS = 9000;
+
+function withBudget<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return Promise.race([promise, new Promise<T>((resolve) => setTimeout(() => resolve(fallback), Math.max(0, ms)))]);
+}
 
 async function alertMailFailure(text: string, error: unknown) {
   console.error("[PASZPORT] Mail ze zgłoszeniem NIE wyszedł:", error, "\n", text);
@@ -50,7 +56,8 @@ export async function POST(request: NextRequest) {
     const fakeSuccess = () => NextResponse.json({ success: true, result: null });
 
     if (typeof raw?.website === "string" && raw.website.trim() !== "") return fakeSuccess();
-    if (typeof raw?.elapsedMs === "number" && raw.elapsedMs < MIN_FILL_MS) return fakeSuccess();
+    // Za szybko wypełniony: zapisujemy i wysyłamy jako SPAM do sprawdzenia, żeby nie zgubić człowieka.
+    const tooFast = typeof raw?.elapsedMs === "number" && raw.elapsedMs < MIN_FILL_MS;
 
     const parsed = parcelFormSchema.safeParse(raw);
     if (!parsed.success) {
@@ -68,10 +75,19 @@ export async function POST(request: NextRequest) {
     }
 
     // Rejestry publiczne: ULDK (działka), potem plan miejscowy w środku działki.
-    const parcel = await lookupParcel(data.gmina, data.lokalizacja);
-    const mpzp = parcel.parcel?.centroid
-      ? await lookupMpzp(parcel.parcel.centroid.x, parcel.parcel.centroid.y)
-      : null;
+    const started = Date.now();
+    const parcel = await withBudget(lookupParcel(data.gmina, data.lokalizacja), REGISTRY_BUDGET_MS, {
+      status: "error" as const,
+      parcel: null,
+    });
+    const left = REGISTRY_BUDGET_MS - (Date.now() - started);
+    const mpzp =
+      parcel.parcel?.centroid && left > 1500
+        ? await withBudget(lookupMpzp(parcel.parcel.centroid.x, parcel.parcel.centroid.y), left, {
+            status: "error" as const,
+            plan: null,
+          })
+        : null;
     const result = buildMiniResult(data.gmina, parcel, mpzp);
 
     const payload: Record<string, string> = {
@@ -82,6 +98,7 @@ export async function POST(request: NextRequest) {
       lokalizacja: data.lokalizacja,
       plan: PARCEL_PLAN_LABEL[data.plan],
       uwagi: data.uwagi ?? "",
+      zgodaMarketing: data.zgodaMarketing ? "tak" : "",
       dzialkaId: result.parcel?.id ?? "",
       source: "paszport",
     };
@@ -89,10 +106,14 @@ export async function POST(request: NextRequest) {
 
     const parcelLabel = result.parcel ? `${result.parcel.region} ${result.parcel.number}` : data.lokalizacja;
     const card = scoreParcelLead(data.plan, data.uwagi ?? "", parcelLabel);
+    if (tooFast) {
+      card.priority = "spam";
+      card.reasons.unshift("formularz wypełniony w mniej niż 2 s (bot albo autouzupełnianie) — sprawdź");
+    }
     const sms = smsDraft(card);
     const id = randomUUID();
     const contactedUrl = `${COMPANY.website}/api/lead/${id}/kontakt?t=${signLeadId(id)}`;
-    const extra = paszportSection(result);
+    const extra = paszportSection(result, data.plan, Boolean(data.zgodaMarketing));
 
     await insertLead({
       id,

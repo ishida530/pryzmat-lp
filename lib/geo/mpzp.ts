@@ -4,7 +4,7 @@
 
 const WMS =
   "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego";
-const TIMEOUT_MS = 5000;
+const TIMEOUT_MS = 4000;
 
 export interface MpzpInfo {
   name: string;

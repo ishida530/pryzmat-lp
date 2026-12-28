@@ -7,14 +7,14 @@ import { ParcelCheckForm } from "@/components/forms/ParcelCheckForm";
 
 export const metadata: Metadata = createMetadata(
   "Sprawdź swoją działkę — paszport działki Barczewo i okolice",
-  "Wpisz miejscowość i numer działki. Od razu zobaczysz zarys i powierzchnię z rejestru GUGiK oraz status planu gminy. Pełny paszport z orientacyjną ceną przygotuje bezpłatnie pośrednik.",
+  "Wpisz miejscowość i numer działki. Od razu zobaczysz zarys i powierzchnię z rejestru GUGiK oraz status planu gminy. Właścicielom pośrednik przygotuje bezpłatny paszport działki z orientacyjnym przedziałem ceny.",
   "/dzialki/sprawdz"
 );
 
 const steps = [
   { title: "Od razu", text: "Zarys i powierzchnia działki z rejestru GUGiK, status planu ogólnego gminy i informacja o planie miejscowym." },
   { title: "Po rozmowie", text: "Pośrednik dopyta o dojazd, media i dokumenty. To ok. 10 minut przez telefon." },
-  { title: "Paszport działki", text: "Co wynika z planu gminy, co podnosi wartość działki i orientacyjna cena. Bezpłatnie i bez zobowiązań." },
+  { title: "Paszport działki", text: "Dla właścicieli: co wynika z planów gminy, co podnosi wartość działki i orientacyjny przedział ceny. Bezpłatnie i bez zobowiązań." },
 ];
 
 export default function SprawdzDzialkePage() {

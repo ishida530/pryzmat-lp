@@ -7,7 +7,7 @@ import { CheckCircle2, ExternalLink, MapPin } from "lucide-react";
 import { parcelFormSchema, type ParcelFormData } from "@/lib/schemas";
 import { COMPANY } from "@/lib/constants";
 import { GMINY, MINI_DISCLAIMER } from "@/lib/geo/plany-ogolne";
-import type { MiniResult } from "@/lib/geo/paszport";
+import { fullPassportFor, type MiniResult } from "@/lib/geo/paszport";
 
 const inputClass =
   "w-full border border-gray-200 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-transparent placeholder-gray-400 transition bg-white";
@@ -41,7 +41,20 @@ function Outline({ points }: { points: [number, number][] }) {
   );
 }
 
-function Result({ result }: { result: MiniResult | null }) {
+function nextStep(plan: string, gmina: string): string {
+  if (fullPassportFor(plan, gmina)) {
+    return "Pełny paszport działki — co wynika z planów gminy, co podnosi wartość i orientacyjny przedział ceny — przygotuje nasz pośrednik po krótkiej rozmowie (ok. 10 minut).";
+  }
+  if (gmina === "inna") {
+    return "Pełne paszporty przygotowujemy dla gmin wokół Olsztyna z listy. Oddzwonimy i powiemy, czy możemy pomóc przy Twojej działce.";
+  }
+  if (plan === "budowa") {
+    return "Pośrednik oddzwoni i podpowie, od czego zacząć: plan miejscowy albo warunki zabudowy, dokumenty i — jeśli trzeba — pomoc przy kredycie.";
+  }
+  return "Pośrednik oddzwoni i powie, czy ta działka jest w sprzedaży i co warto o niej sprawdzić przed zakupem.";
+}
+
+function Result({ result, plan }: { result: MiniResult | null; plan: string }) {
   if (!result) return null;
   const p = result.parcel;
   return (
@@ -67,6 +80,7 @@ function Result({ result }: { result: MiniResult | null }) {
                 Zobacz na mapie w Geoportalu <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
               </a>
             </dd>
+            <dd className="text-xs text-gray-500">To nie Twoja działka? Nic nie szkodzi — zgłoszenie mamy, numer ustalimy w rozmowie.</dd>
           </dl>
         </div>
       ) : (
@@ -93,8 +107,8 @@ function Result({ result }: { result: MiniResult | null }) {
         <div className="text-sm">
           <p className="font-semibold text-brand-navy">Plan miejscowy (MPZP)</p>
           <p className="text-gray-600 mt-1">
-            Według krajowej bazy planów działka leży w obszarze planu miejscowego (uchwała {result.mpzp.resolution} z {result.mpzp.resolutionDate}).
-            Co dokładnie plan przewiduje dla tej działki, odczytamy z rysunku planu.
+            Według krajowej bazy planów środek działki leży w obszarze planu miejscowego (uchwała {result.mpzp.resolution} z {result.mpzp.resolutionDate}).
+            Co plan przewiduje dla tej działki i czy obejmuje ją całą, odczytamy z rysunku planu.
           </p>
           <p className="mt-1 flex flex-wrap gap-x-4">
             {result.mpzp.textUrl ? <a href={result.mpzp.textUrl} target="_blank" rel="noopener noreferrer" className="text-brand-blue hover:underline">Treść uchwały</a> : null}
@@ -114,8 +128,7 @@ function Result({ result }: { result: MiniResult | null }) {
       <div className="bg-brand-light-blue rounded-xl p-5">
         <p className="font-bold text-brand-navy">Co dalej</p>
         <p className="text-gray-700 text-sm mt-1">
-          Pełny paszport z oceną, co wolno na działce, i orientacyjną ceną przygotuje nasz pośrednik po krótkiej rozmowie (ok. 10 minut).
-          Zadzwonimy w ciągu 1 dnia roboczego. Nie chcesz czekać? Zadzwoń:{" "}
+          {nextStep(plan, result.gmina)} {COMPANY.callbackPromise} Nie chcesz czekać? Zadzwoń:{" "}
           <a href={`tel:${COMPANY.phone}`} className="font-semibold text-brand-navy underline">{COMPANY.phoneDisplay}</a>.
         </p>
         <p className="text-gray-600 text-xs mt-3">
@@ -124,7 +137,7 @@ function Result({ result }: { result: MiniResult | null }) {
       </div>
 
       <p className="text-xs text-gray-400 leading-relaxed">
-        Źródło: GUGiK, ULDK; Krajowa Integracja Miejscowych Planów Zagospodarowania Przestrzennego (GUGiK).{" "}
+        Źródło: GUGiK, ULDK; Krajowa Integracja Miejscowych Planów Zagospodarowania Przestrzennego (GUGiK); e-mapa.net (plany ogólne).{" "}
         {MINI_DISCLAIMER(result.checkedAt)}
       </p>
     </div>
@@ -135,6 +148,7 @@ export function ParcelCheckForm() {
   const mountedAt = useRef(Date.now());
   const [done, setDone] = useState(false);
   const [result, setResult] = useState<MiniResult | null>(null);
+  const [plan, setPlan] = useState("");
   const [loading, setLoading] = useState(false);
   const [serverError, setServerError] = useState("");
 
@@ -156,6 +170,7 @@ export function ParcelCheckForm() {
       const body = await res.json().catch(() => ({}));
       if (res.ok) {
         setResult(body.result ?? null);
+        setPlan(data.plan);
         setDone(true);
       } else {
         setServerError(body.error ?? `Wystąpił błąd. Zadzwoń: ${COMPANY.phoneDisplay}.`);
@@ -174,10 +189,10 @@ export function ParcelCheckForm() {
           <CheckCircle2 className="w-10 h-10 text-green-500 shrink-0" aria-hidden="true" />
           <div>
             <h2 className="text-xl font-bold text-brand-navy">Dziękujemy, zgłoszenie przyjęte</h2>
-            <p className="text-gray-500 text-sm">Zadzwonimy w ciągu 1 dnia roboczego.</p>
+            <p className="text-gray-500 text-sm">{COMPANY.callbackPromise}</p>
           </div>
         </div>
-        <Result result={result} />
+        <Result result={result} plan={plan} />
       </div>
     );
   }
@@ -252,11 +267,18 @@ export function ParcelCheckForm() {
         <label className="flex items-start gap-3 text-sm text-gray-600">
           <input type="checkbox" {...register("zgoda")} className="mt-1 accent-brand-blue" />
           <span>
-            Zgadzam się na kontakt telefoniczny w sprawie mojej działki. Administratorem danych jest {COMPANY.name}.
+            Zgadzam się na kontakt telefoniczny i SMS w sprawie tego zgłoszenia. Administratorem danych jest {COMPANY.legal.fullName}.
             Szczegóły w <a href="/rodo" className="underline hover:text-gray-800">klauzuli RODO</a>. *
           </span>
         </label>
         {err(errors.zgoda?.message)}
+        <label className="flex items-start gap-3 text-sm text-gray-600 mt-3">
+          <input type="checkbox" {...register("zgodaMarketing")} className="mt-1 accent-brand-blue" />
+          <span>
+            Chcę od czasu do czasu dostać SMS lub e-mail o zmianach w planie gminy i na rynku działek (nieobowiązkowe).
+            Zgodę mogę wycofać w każdej chwili.
+          </span>
+        </label>
       </div>
 
       {serverError && <p role="alert" className="text-red-500 text-sm">{serverError}</p>}

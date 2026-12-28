@@ -35,8 +35,8 @@ export default function PolitykaPrywatnosci() {
           </h2>
           <p className="text-gray-600 leading-relaxed">
             Administratorem Twoich danych osobowych jest{" "}
-            <strong>{COMPANY.name}</strong>, z siedzibą pod adresem{" "}
-            {COMPANY.address.full}. Kontakt:{" "}
+            <strong>{COMPANY.legal.fullName}</strong> (marka {COMPANY.name}, {COMPANY.shortName}), NIP {COMPANY.legal.nip}, REGON {COMPANY.legal.regon}, z siedzibą pod adresem{" "}
+            {COMPANY.legal.address}. Kontakt:{" "}
             <a href={`mailto:${COMPANY.email}`} className="text-brand-blue hover:underline">
               {COMPANY.email}
             </a>

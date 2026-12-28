@@ -16,7 +16,7 @@ import { COMPANY } from "@/lib/constants";
 
 export const metadata: Metadata = createMetadata(
   "Zarządzanie najmem Barczewo i Olsztyn",
-  "Zarządzamy mieszkaniem w Twoim imieniu — najemcy, płatności, awarie. Regularny przelew co miesiąc. Prowizja 2,5%. Bezpłatna konsultacja.",
+  "Zarządzamy mieszkaniem w Twoim imieniu — najemcy, płatności, awarie. Regularny przelew co miesiąc. Prowizja ustalana indywidualnie. Bezpłatna konsultacja.",
   "/zarzadzanie-najmem"
 );
 
@@ -222,10 +222,10 @@ Zajmiemy się tym kompleksowo — od zamieszczenia oferty Twojego mieszkania lub
           </h2>
           <div className="bg-brand-light-blue border border-blue-100 rounded-2xl p-8 md:p-12">
             <p className="text-6xl font-extrabold text-brand-navy mb-2">
-              {COMPANY.commission}
+              3%
             </p>
             <p className="text-brand-blue font-semibold mb-6">
-              od miesięcznego czynszu
+              od miesięcznego czynszu, zwykle — stawkę ustalamy indywidualnie
             </p>
             <ul className="text-left space-y-3 mb-8 max-w-sm mx-auto">
               {[

@@ -16,8 +16,8 @@ const trustItems = [
   },
   {
     Icon: CreditCard,
-    label: "Bezpłatna pomoc kredytowa",
-    detail: "Pośrednictwo kredytowe gratis",
+    label: "Bezpłatna pomoc przy kredycie",
+    detail: "Współpracujemy z Notus Finance",
   },
   {
     Icon: MapPin,

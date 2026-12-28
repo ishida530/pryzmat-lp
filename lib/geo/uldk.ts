@@ -4,7 +4,7 @@
 // a nazwy i numery kodujemy encodeURIComponent (z zachowaniem „/”).
 
 const ULDK = "https://uldk.gugik.gov.pl/";
-const TIMEOUT_MS = 8000;
+const TIMEOUT_MS = 6000; // na jedno zapytanie; łączny limit pilnuje /api/dzialka
 const VOIVODESHIP = "warmińsko-mazurskie";
 
 export interface Parcel {

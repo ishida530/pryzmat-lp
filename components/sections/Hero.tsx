@@ -38,10 +38,11 @@ export function Hero() {
       if (res.ok) {
         setSubmitted(true);
       } else {
-        setServerError("Wystąpił błąd. Zadzwoń do nas bezpośrednio.");
+        const body = await res.json().catch(() => ({}));
+        setServerError(body.error ?? `Wystąpił błąd. Zadzwoń: ${COMPANY.phoneDisplay}.`);
       }
     } catch {
-      setServerError("Brak połączenia. Zadzwoń do nas bezpośrednio.");
+      setServerError(`Brak połączenia. Zadzwoń: ${COMPANY.phoneDisplay}.`);
     } finally {
       setLoading(false);
     }
@@ -167,7 +168,7 @@ export function Hero() {
                       Dziękujemy!
                     </h2>
                     <p className="text-gray-500 text-sm leading-relaxed">
-                      Oddzwonimy w ciągu 2 godzin w godzinach pracy biura.
+                      {COMPANY.callbackPromise}
                     </p>
                   </div>
                 ) : (
@@ -304,7 +305,9 @@ export function Hero() {
                     </form>
 
                     <p className="text-center text-gray-400 text-[11px] mt-4 leading-relaxed">
-                      Oddzwaniamy w ciągu 2 godzin · bez zobowiązań
+                      {COMPANY.callbackPromise} Bez zobowiązań.<br />
+                      Administratorem danych jest {COMPANY.legal.fullName}.{" "}
+                      <a href="/rodo" className="underline hover:text-gray-600">Klauzula RODO</a>
                     </p>
                   </>
                 )}

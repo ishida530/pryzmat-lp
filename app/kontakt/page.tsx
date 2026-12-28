@@ -16,7 +16,7 @@ const contactPageSchema = {
   "@type": "ContactPage",
   name: "Kontakt — Biuro Nieruchomości PRYZMAT Barczewo i Olsztyn",
   description:
-    "Formularz kontaktowy, telefon i adres biura nieruchomości PRYZMAT w Barczewie. Odpowiadamy w ciągu 2 godzin.",
+    "Formularz kontaktowy, telefon i adres biura nieruchomości PRYZMAT w Barczewie. Oddzwaniamy najpóźniej następnego dnia.",
   url: `${COMPANY.website}/kontakt`,
   mainEntity: {
     "@type": "LocalBusiness",
@@ -70,7 +70,7 @@ export default function KontaktPage() {
             <span className="text-blue-300">PRYZMAT</span>
           </h1>
           <p className="text-gray-300 text-lg">
-            Barczewo · Olsztyn · odpiszemy lub oddzwonimy w ciągu 2 godzin.
+            Barczewo · Olsztyn · oddzwonimy najpóźniej następnego dnia, zwykle szybciej.
           </p>
         </div>
       </section>

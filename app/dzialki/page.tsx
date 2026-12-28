@@ -65,7 +65,7 @@ const faq = [
   },
   {
     q: "Mam działkę. Jak zacząć jej sprzedaż?",
-    a: `Wpisz miejscowość i numer działki w formularzu „Sprawdź swoją działkę” (marzdom.pl/dzialki/sprawdz) albo zadzwoń: ${COMPANY.phoneDisplay}. Od razu pokażemy dane z rejestru GUGiK, a po krótkiej rozmowie bezpłatnie przygotujemy paszport działki: co wynika z planu gminy i za ile realnie można ją sprzedać. Prowizja biura to ${COMPANY.commission}.`,
+    a: `Wpisz miejscowość i numer działki w formularzu „Sprawdź swoją działkę” (marzdom.pl/dzialki/sprawdz) albo zadzwoń: ${COMPANY.phoneDisplay}. Od razu pokażemy dane z rejestru GUGiK, a po krótkiej rozmowie bezpłatnie przygotujemy paszport działki: co wynika z planów gminy i orientacyjny przedział ceny (to nie jest operat szacunkowy). Prowizję ustalamy indywidualnie, zwykle to 3%.`,
   },
 ];
 
@@ -216,7 +216,7 @@ export default function DzialkiPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
           <h2 className="text-3xl font-extrabold text-brand-navy">Masz działkę i myślisz o sprzedaży?</h2>
           <p className="text-gray-600 text-lg mt-4 max-w-2xl">
-            Wpisz miejscowość i numer działki. Od razu zobaczysz dane z rejestru, a po krótkiej rozmowie przygotujemy bezpłatny paszport działki: co wynika z planu gminy i ile można realnie uzyskać.
+            Wpisz miejscowość i numer działki. Od razu zobaczysz dane z rejestru, a po krótkiej rozmowie przygotujemy bezpłatny paszport działki: co wynika z planów gminy i orientacyjny przedział ceny.
           </p>
           <div className="flex flex-wrap items-center gap-6 mt-8">
             <Link

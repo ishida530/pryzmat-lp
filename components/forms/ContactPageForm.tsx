@@ -75,10 +75,11 @@ export function ContactPageForm() {
         setSubmitted(true);
         reset();
       } else {
-        setServerError("Wystąpił błąd. Zadzwoń do nas bezpośrednio.");
+        const body = await res.json().catch(() => ({}));
+        setServerError(body.error ?? `Wystąpił błąd. Zadzwoń: ${COMPANY.phoneDisplay}.`);
       }
     } catch {
-      setServerError("Brak połączenia. Zadzwoń do nas bezpośrednio.");
+      setServerError(`Brak połączenia. Zadzwoń: ${COMPANY.phoneDisplay}.`);
     } finally {
       setLoading(false);
     }

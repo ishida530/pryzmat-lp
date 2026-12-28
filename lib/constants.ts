@@ -32,6 +32,18 @@ export const COMPANY = {
     5: [9, 20],
     6: [10, 15],
   } as Record<number, [number, number]>,
+  // Dane rejestrowe z CEIDG (podał właściciel 28.12.2026) — administrator danych w klauzulach RODO.
+  legal: {
+    fullName: 'FIRMA "PRYZMAT" Jerzy Sawczuk',
+    address: "Barczewko 126B, 11-010 Barczewko",
+    nip: "7392248677",
+    regon: "519449899",
+  },
+  // Jedna obietnica czasu oddzwonienia w całym serwisie (decyzja właściciela 28.12.2026).
+  callbackPromise: "Oddzwonimy najpóźniej następnego dnia, zwykle szybciej.",
+  // Partner kredytowy (umowa z Notus Finance). Biuro nie jest pośrednikiem kredytowym w rejestrze KNF —
+  // piszemy „pomoc przy kredycie”, nie „pośrednictwo kredytowe”.
+  creditPartner: "Notus Finance",
   // Podpis w szkicach SMS (SPEC §1.6). Do zmiany na imię pośrednika, gdy właściciel zdecyduje.
   leadSignature: "biuro Marzdom",
   hours: {
@@ -48,12 +60,13 @@ export const COMPANY = {
   areaServed: ["Barczewo", "Olsztyn", "powiat olsztyński"],
   foundingYear,
   yearsActive: new Date().getFullYear() - foundingYear,
-  commission: "2,5%",
+  // Prowizja ustalana indywidualnie, zwykle 3% (właściciel 28.12.2026).
+  commission: "zwykle 3%",
   stats: [
     { value: `${new Date().getFullYear() - foundingYear} lat`, label: "doświadczenia na lokalnym rynku" },
     { value: "7 dni", label: "w tygodniu jesteśmy pod telefonem" },
-    { value: "2,5%", label: "prowizja uczciwa i przejrzysta" },
-    { value: "0 zł", label: "pomoc kredytowa dla klientów" },
+    { value: "3%", label: "zwykle prowizja, ustalana indywidualnie" },
+    { value: "0 zł", label: "pomoc przy kredycie dla klientów" },
   ],
 };
 
@@ -67,9 +80,9 @@ export const SERVICES = [
   "pośrednictwo w kupnie nieruchomości",
   "wynajem mieszkań — pozyskanie i weryfikacja najemców, umowy najmu chroniące właściciela",
   "zarządzanie najmem — najemcy, płatności, awarie i naprawy, miesięczne rozliczenia",
-  "obrót działkami budowlanymi, rolnymi i inwestycyjnymi",
-  "bezpłatna pomoc kredytowa — porównanie ofert banków",
-  "przygotowanie dokumentów do transakcji (umowy przedwstępne, księgi wieczyste, zaświadczenia)",
+  "obrót działkami pod zabudowę, rolnymi i inwestycyjnymi",
+  "bezpłatna pomoc przy kredycie — we współpracy z Notus Finance (biuro nie jest pośrednikiem kredytowym)",
+  "pomoc w skompletowaniu dokumentów do transakcji (umowy przedwstępne, odpisy ksiąg wieczystych, zaświadczenia)",
 ];
 
 export const BRAND_CONTEXT = [

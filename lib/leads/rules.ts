@@ -19,6 +19,7 @@ export interface LeadCard {
   propertyType: string | null;
   questions: string[];
   offer: LeadOffer | null;
+  intentLabel?: string; // np. „Właściciel – sprawdza wartość” zamiast ogólnego INTENT_LABEL
   kind?: "paszport"; // zgłoszenie z /dzialki/sprawdz
   parcelLabel?: string; // np. "Maruny 123/4" — do SMS-a
 }
@@ -31,9 +32,9 @@ export const PRIORITY_LABEL: Record<Priority, string> = {
 };
 
 export const PRIORITY_DEADLINE: Record<Priority, string> = {
-  goracy: "oddzwoń w ciągu 1 godziny (poza godzinami pracy: do 9:00 następnego dnia)",
+  goracy: "oddzwoń w ciągu 1 godziny (poza godzinami pracy: zaraz po otwarciu biura)",
   cieply: "kontakt tego samego dnia roboczego",
-  zimny: "kontakt do 2 dni roboczych",
+  zimny: "kontakt najpóźniej następnego dnia — tyle obiecujemy klientowi",
   spam: "prawdopodobnie spam — sprawdź i zignoruj",
 };
 
@@ -53,12 +54,15 @@ const PROPERTY_LABEL: Record<string, string> = {
 };
 
 const RE = {
-  spamLink: /(https?:\/\/|www\.)/i,
-  spamOffer: /\b(seo|pozycjonowa|backlink|reklam|kampani|marketing|crypto|kryptowalut|bitcoin|casino|kasyn|pożyczk|lead[sy]?\b)/i,
+  // Link sam w sobie nie jest spamem (klienci wklejają ogłoszenia z portali) — tylko dopisujemy powód.
+  link: /(https?:\/\/|www\.)/i,
+  // Oferty usług dla biura. „reklam(?!acj)” — nie łapie „reklamacji”.
+  spamOffer: /\b(seo|pozycjonowa|backlink|reklam(?!acj)|crypto|kryptowalut|bitcoin|casino|kasyn|lead[sy]?\b|guest post|link building)/i,
   viewingOrPrice: /(obejrz|zobaczy|oglądan|prezentac|cen[aęy]|negocj|ile kosztuje|aktualn)/i,
-  urgent: /(pilne|pilnie|szybk|od zaraz|w tym miesiącu|do 3 mies|do trzech mies|\b\d{1,2}[.\/]\d{1,2}(?:[.\/]\d{2,4})?\b)/i,
+  // Daty tylko z przyimkiem („do 15.01”), żeby nie łapać numerów działek („12/3”) ani metrażu („48.5”).
+  urgent: /(pilne|pilnie|od zaraz|w tym miesiącu|do końca (?:miesiąca|roku)|do 3 mies|do trzech mies|\b(?:do|od|na|dnia)\s+(?:[12]?\d|3[01])\.(?:0?[1-9]|1[0-2])\b)/i,
   cash: /(gotówk|got[oó]wk|mam decyzj|decyzj[aęi] kredyt|kredyt przyznan)/i,
-  sellWords: /(sprzeda[mćż]|sprzedać|wystawi|chcę sprzeda|mam działk|oddam w pośredn)/i,
+  sellWords: /(sprzeda[mćż]|sprzedać|do sprzedania|wystawi|mam działk|oddam w pośredn|wycen|ile (?:jest |będzie )?wart|ile (?:mogę|można) (?:dostać|uzyskać))/i,
   budgetOrLocation: /(\d+\s?(tys|zł|k\b)|budżet|olsztyn|barczew|purd|dywit|jonkow|gietrzwał|stawigud|wilczkow|marun|gad[yó]|radost|biesow|faryn|kierz|ruszajn)/i,
   creditOrDocs: /(kredyt|hipotek|dokument|księg[aię] wieczyst|akt notarial)/i,
 };
@@ -67,8 +71,9 @@ function detectIntent(p: Record<string, string>): Intent {
   if (p.cel === "sprzedaz" || p.szukasz === "sprzedaz") return "sprzedaz";
   if (p.cel === "zarzadzanie" || p.szukasz === "zarzadzanie") return "zarzadzanie";
   if (p.cel === "wynajem" || p.szukasz === "wynajem") return "wynajem";
+  // „Chcę sprzedać mieszkanie i kupić dom” — sprzedający wygrywa także przy wyborze „kupno”.
+  if (!p.ofertaId && RE.sellWords.test(p.wiadomosc ?? "")) return "sprzedaz";
   if (p.szukasz === "kupno" || p.ofertaId) return "kupno";
-  if (RE.sellWords.test(p.wiadomosc ?? "")) return "sprzedaz";
   return "inne";
 }
 
@@ -112,8 +117,8 @@ export function scoreLead(payload: Record<string, string>, offer: LeadOffer | nu
   const reasons: string[] = [];
 
   // SPAM — tylko gdy nie ma deklaracji sprzedaży (sprzedający zawsze wygrywa).
-  if (intent !== "sprzedaz" && (RE.spamOffer.test(text) || (RE.spamLink.test(text) && !offer))) {
-    reasons.push(RE.spamOffer.test(text) ? "oferta usług / reklama w treści" : "link w treści");
+  if (intent !== "sprzedaz" && RE.spamOffer.test(text)) {
+    reasons.push("oferta usług / reklama w treści");
     return { priority: "spam", intent: "inne", reasons, propertyType, questions: [], offer };
   }
 
@@ -147,10 +152,12 @@ export function scoreLead(payload: Record<string, string>, offer: LeadOffer | nu
     }
   }
 
+  if (RE.link.test(text)) reasons.push("link w treści — sprawdź przed kliknięciem");
+
   return {
     priority,
     intent,
-    reasons: reasons.slice(0, 3),
+    reasons: reasons.slice(0, 4),
     propertyType,
     questions: questionsFor(intent, propertyType),
     offer,
@@ -169,7 +176,7 @@ export const PARCEL_PLAN_LABEL: Record<ParcelPlan, string> = {
 
 export function scoreParcelLead(plan: ParcelPlan, notes: string, parcelLabel: string): LeadCard {
   const base = { propertyType: "działka", offer: null, kind: "paszport" as const, parcelLabel };
-  if (plan !== "sprzedaz" && (RE.spamOffer.test(notes) || RE.spamLink.test(notes))) {
+  if (plan !== "sprzedaz" && RE.spamOffer.test(notes)) {
     return { ...base, priority: "spam", intent: "inne", reasons: ["oferta usług lub link w uwagach"], questions: [] };
   }
   const ownerQuestions = [
@@ -185,6 +192,7 @@ export function scoreParcelLead(plan: ParcelPlan, notes: string, parcelLabel: st
       ...base,
       priority: "cieply",
       intent: "sprzedaz",
+      intentLabel: "Właściciel – sprawdza wartość",
       reasons: ["właściciel sprawdza wartość działki — potencjalny sprzedający"],
       questions: [...ownerQuestions.slice(0, 2), "Czy rozważa sprzedaż i w jakim terminie?"],
     };

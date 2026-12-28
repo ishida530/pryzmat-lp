@@ -60,6 +60,7 @@ export const parcelFormSchema = z.object({
   email: z.string().email("Podaj poprawny adres email").optional().or(z.literal("")),
   uwagi: z.string().max(500, "Maksymalnie 500 znaków").optional().or(z.literal("")),
   zgoda: z.literal(true, { errorMap: () => ({ message: "Zaznacz zgodę, żebyśmy mogli oddzwonić" }) }),
+  zgodaMarketing: z.boolean().optional(), // dobrowolna: SMS/e-mail po 30 i 90 dniach
   website: z.string().optional(), // honeypot
 });
 

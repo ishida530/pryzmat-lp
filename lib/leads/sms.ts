@@ -26,12 +26,12 @@ function warsawParts(date: Date) {
 }
 
 // Dwa najbliższe pełne godziny w godzinach pracy, nie wcześniej niż za godzinę.
-export function nextCallSlots(now = new Date(), count = 2): string[] {
+export function nextCallSlots(now = new Date(), count = 2, minLeadMin = 60): string[] {
   const today = warsawParts(now).day;
   const tomorrow = warsawParts(new Date(now.getTime() + 24 * 3600_000)).day;
   const slots: string[] = [];
   let first: { day: string; hour: number } | null = null;
-  let t = Math.ceil(now.getTime() / 3600_000) * 3600_000 + 3600_000;
+  let t = Math.ceil((now.getTime() + minLeadMin * 60_000) / 3600_000) * 3600_000;
   for (let i = 0; i < 24 * 8 && slots.length < count; i++, t += 3600_000) {
     const p = warsawParts(new Date(t));
     const [open, close] = COMPANY.openingHours[p.weekday] ?? [9, 17];
@@ -51,19 +51,20 @@ function clip(text: string, max: number) {
 
 export function smsDraft(card: LeadCard, now = new Date()): string {
   const sig = COMPANY.leadSignature;
-  const [s1, s2] = nextCallSlots(now);
+  // GORĄCY: pierwszy termin możliwie blisko (min. 30 min na przeczytanie SMS-a).
+  const [s1, s2] = nextCallSlots(now, 2, card.priority === "goracy" ? 30 : 60);
 
   if (card.kind === "paszport") {
     const which = card.parcelLabel ? ` ${clip(card.parcelLabel, 40)}` : "";
-    return `Dzień dobry, tu ${sig}. Dziękuję za zgłoszenie działki${which} do Paszportu działki. Czy mogę zadzwonić ${s1} albo ${s2}? Potrzebuję ok. 10 minut, żeby dopytać o szczegóły i przygotować paszport.`;
+    return `Dzień dobry, tu ${sig}. Dziękujemy za zgłoszenie działki${which} na marzdom.pl. Czy możemy zadzwonić ${s1} albo ${s2}? To ok. 10 minut rozmowy o szczegółach działki.`;
   }
   if (card.intent === "sprzedaz") {
     const what = card.propertyType === "działka" || card.propertyType === null ? "działki" : "nieruchomości";
-    return `Dzień dobry, tu ${sig}. Dziękuję za zgłoszenie ${what} do sprzedaży. Czy mogę zadzwonić ${s1} albo ${s2}? Potrzebuję 10 minut, żeby powiedzieć, co wynika z planu gminy i ile można realnie uzyskać.`;
+    return `Dzień dobry, tu ${sig}. Dziękujemy za zgłoszenie ${what} do sprzedaży. Czy możemy zadzwonić ${s1} albo ${s2}? W 10 minut powiemy, co wynika z planów gminy i jak wygląda rynek.`;
   }
   if (card.offer) {
     const available = card.offer.status === "Active" ? "Oferta jest aktualna. " : "";
-    return `Dzień dobry, tu ${sig}. Dziękuję za pytanie o „${clip(card.offer.title, 60)}”. ${available}Mogę zadzwonić ${s1} albo umówić oglądanie ${s2}. Który termin pasuje?`;
+    return `Dzień dobry, tu ${sig}. Dziękujemy za pytanie o „${clip(card.offer.title, 60)}”. ${available}Możemy zadzwonić ${s1} albo umówić oglądanie ${s2}. Który termin pasuje?`;
   }
-  return `Dzień dobry, tu ${sig}. Dziękuję za wiadomość. Zadzwonię ${s1}, a jeśli woli Pan/Pani inny termin, proszę odpisać.`;
+  return `Dzień dobry, tu ${sig}. Dziękujemy za wiadomość. Zadzwonimy ${s1}, a jeśli woli Pan/Pani inny termin, proszę odpisać.`;
 }

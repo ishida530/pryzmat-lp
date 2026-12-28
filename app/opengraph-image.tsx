@@ -126,7 +126,7 @@ export default function Image() {
           <span style={{ color: "#374151" }}>·</span>
           <span>Prowizja {COMPANY.commission}</span>
           <span style={{ color: "#374151" }}>·</span>
-          <span>Bezpłatna wycena</span>
+          <span>Bezpłatna konsultacja</span>
         </div>
       </div>
     ),

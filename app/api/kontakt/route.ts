@@ -25,7 +25,7 @@ import {
 // Kolejność ważności: zgłoszenie nie może zginąć (mail z kartą + ASARI + tabela leads),
 // pośrednik od razu widzi pilność, klient dostaje stałe potwierdzenie (bez AI).
 
-const MIN_FILL_MS = 3000; // szybciej wypełnia tylko bot
+const MIN_FILL_MS = 2000; // szybciej: bot albo autouzupełnianie — nie odrzucamy, oznaczamy do sprawdzenia // szybciej wypełnia tylko bot
 const MAX_PER_IP_PER_HOUR = 5;
 
 // Alarm, gdy mail z kartą nie wyszedł. Telegram tylko z TELEGRAM_BOT_TOKEN i TELEGRAM_CHAT_ID w Vercelu.
@@ -57,7 +57,8 @@ export async function POST(request: NextRequest) {
 
     // Honeypot (pole niewidoczne dla ludzi) i pułapka czasowa — boty dostają udany wynik i nic się nie dzieje.
     if (typeof raw?.website === "string" && raw.website.trim() !== "") return fakeSuccess();
-    if (typeof raw?.elapsedMs === "number" && raw.elapsedMs < MIN_FILL_MS) return fakeSuccess();
+    // Za szybko wypełniony: zapisujemy i wysyłamy jako SPAM do sprawdzenia, żeby nie zgubić człowieka.
+    const tooFast = typeof raw?.elapsedMs === "number" && raw.elapsedMs < MIN_FILL_MS;
 
     // Tylko znane pola i tylko teksty — reszta żądania jest ignorowana.
     const payload: Record<string, string> = {};
@@ -87,6 +88,10 @@ export async function POST(request: NextRequest) {
 
     const offer = await findOffer(payload.ofertaId);
     const card = scoreLead(payload, offer);
+    if (tooFast) {
+      card.priority = "spam";
+      card.reasons.unshift("formularz wypełniony w mniej niż 2 s (bot albo autouzupełnianie) — sprawdź");
+    }
     const sms = smsDraft(card);
     const id = randomUUID();
     const contactedUrl = `${COMPANY.website}/api/lead/${id}/kontakt?t=${signLeadId(id)}`;

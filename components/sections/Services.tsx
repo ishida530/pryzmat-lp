@@ -25,7 +25,7 @@ const services: Service[] = [
     Icon: Home,
     title: "Sprzedaż nieruchomości",
     description:
-      "Kompleksowa obsługa od wyceny, przez marketing i prezentacje, aż do finalizacji transakcji notarialnej.",
+      "Kompleksowa obsługa: od ustalenia ceny ofertowej, przez marketing i prezentacje, aż do transakcji u notariusza.",
     href: "/oferty",
   },
   {
@@ -48,22 +48,22 @@ const services: Service[] = [
     Icon: Leaf,
     title: "Działki i grunty",
     description:
-      "Sprzedajemy działki budowlane, rolne i inwestycyjne. Masz działkę? Sprawdź ją bezpłatnie: dane z rejestru od razu, paszport działki po krótkiej rozmowie.",
+      "Sprzedajemy działki pod zabudowę, rolne i inwestycyjne. Masz działkę? Sprawdź ją bezpłatnie: dane z rejestru od razu, paszport działki po krótkiej rozmowie.",
     badge: "Nowość: paszport działki",
     href: "/dzialki/sprawdz",
     cta: "Sprawdź swoją działkę →",
   },
   {
     Icon: CreditCard,
-    title: "Pomoc kredytowa (gratis)",
+    title: "Pomoc przy kredycie (gratis)",
     description:
-      "Bezpłatne pośrednictwo kredytowe. Porównamy oferty banków i pomożemy wybrać tę, która najlepiej pasuje do Twojej sytuacji.",
+      "Bezpłatnie skontaktujemy Cię z doradcą kredytowym Notus Finance, z którym współpracujemy. Pomożemy przejść przez formalności.",
   },
   {
     Icon: FileText,
     title: "Obsługa dokumentów",
     description:
-      "Przygotowanie umów przedwstępnych, ksiąg wieczystych, zaświadczeń i dokumentacji notarialnej.",
+      "Pomagamy skompletować dokumenty: umowę przedwstępną, odpisy ksiąg wieczystych i zaświadczenia potrzebne u notariusza.",
   },
 ];
 
@@ -84,7 +84,7 @@ export function Services() {
             Co możemy dla Ciebie zrobić
           </h2>
           <p className="text-gray-500 mt-4 max-w-xl mx-auto text-base">
-            Oferujemy pełen zakres usług nieruchomościowych — od wyceny po
+            Oferujemy pełen zakres usług nieruchomościowych — od ustalenia ceny po
             klucze do nowego domu.
           </p>
         </div>

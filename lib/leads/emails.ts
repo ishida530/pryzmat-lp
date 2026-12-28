@@ -19,6 +19,7 @@ export const FIELD_LABELS: Record<string, string> = {
   plan: "Co planuje",
   uwagi: "Uwagi",
   dzialkaId: "Działka (ULDK)",
+  zgodaMarketing: "Zgoda marketingowa (SMS/e-mail)",
 };
 
 // Dodatkowa sekcja karty, np. „Paszport – szkic” (SPEC §2.7 krok 6).
@@ -38,7 +39,7 @@ const priceLabel = (price: number) =>
   price > 0 ? `${price.toLocaleString("pl-PL")} zł` : "cena do negocjacji";
 
 export function cardSubject(card: LeadCard, name: string, phone: string): string {
-  const what = [INTENT_LABEL[card.intent], card.propertyType ?? card.offer?.title?.slice(0, 40)]
+  const what = [card.intentLabel ?? INTENT_LABEL[card.intent], card.propertyType ?? card.offer?.title?.slice(0, 40)]
     .filter(Boolean)
     .join(" – ");
   return `[${PRIORITY_LABEL[card.priority]}] ${what} – ${name}, ${phone}`;
@@ -54,7 +55,7 @@ export function cardText(
   const lines = [
     `${PRIORITY_LABEL[card.priority]}: ${PRIORITY_DEADLINE[card.priority]}`,
     `Powody: ${card.reasons.join("; ")}`,
-    `Kim jest: ${INTENT_LABEL[card.intent]}`,
+    `Kim jest: ${card.intentLabel ?? INTENT_LABEL[card.intent]}`,
     card.offer ? `Oferta: ${card.offer.title} (${priceLabel(card.offer.price)}) ${COMPANY.website}/oferty/${card.offer.slug}` : "",
     card.questions.length ? `Dopytaj:\n- ${card.questions.join("\n- ")}` : "",
     `Szkic SMS:\n${sms}`,
@@ -102,7 +103,7 @@ export function cardHtml(
   return `
   <div style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;color:#111827">
     <div style="background:${color};color:#fff;padding:16px 24px;border-radius:10px 10px 0 0">
-      <p style="margin:0;font-size:20px;font-weight:800">${PRIORITY_LABEL[card.priority]} · ${escapeHtml(INTENT_LABEL[card.intent])}${card.propertyType ? ` · ${escapeHtml(card.propertyType)}` : ""}</p>
+      <p style="margin:0;font-size:20px;font-weight:800">${PRIORITY_LABEL[card.priority]} · ${escapeHtml(card.intentLabel ?? INTENT_LABEL[card.intent])}${card.propertyType ? ` · ${escapeHtml(card.propertyType)}` : ""}</p>
       <p style="margin:4px 0 0;font-size:13px">${escapeHtml(PRIORITY_DEADLINE[card.priority])}</p>
     </div>
     <div style="border:1px solid #e5e7eb;border-top:none;padding:20px 24px;border-radius:0 0 10px 10px;background:#fff">
@@ -130,9 +131,9 @@ export const CONFIRMATION_SUBJECT = `Otrzymaliśmy Twoje zgłoszenie – ${COMPA
 
 export function confirmationText(name: string): string {
   return [
-    `Dzień dobry${name ? ` ${name}` : ""},`,
+    name ? `Dzień dobry, ${name}!` : "Dzień dobry,",
     "",
-    "dziękujemy za wiadomość. Oddzwonimy najpóźniej w następnym dniu roboczym, zwykle szybciej.",
+    `dziękujemy za wiadomość. ${COMPANY.callbackPromise}`,
     `Jeśli sprawa jest pilna, zadzwoń: ${COMPANY.phoneDisplay}.`,
     "",
     `${COMPANY.name} · ${COMPANY.shortName} · ${COMPANY.address.full} · ${COMPANY.website.replace(/^https?:\/\//, "")}`,

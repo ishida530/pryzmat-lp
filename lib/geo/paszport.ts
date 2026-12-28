@@ -60,7 +60,12 @@ const NOT_FOUND_NOTE: Record<string, string> = {
   error: "ULDK nie odpowiedział — sprawdź ręcznie w geoportalu",
 };
 
-export function paszportSection(r: MiniResult): CardExtra {
+// Decyzja „prezesa” (SPEC §2.1, §2.3): pełny paszport z przedziałem ceny tylko dla właścicieli
+// (sprzedaż, wycena) w obsługiwanych gminach. Kupujący i budujący dostają rozmowę, nie raport.
+export const fullPassportFor = (plan: string, gmina: string) =>
+  (plan === "sprzedaz" || plan === "wartosc") && gmina !== "inna";
+
+export function paszportSection(r: MiniResult, plan: string, marketingConsent: boolean): CardExtra {
   const lines: string[] = [];
   const p = r.parcel;
   lines.push(
@@ -71,7 +76,7 @@ export function paszportSection(r: MiniResult): CardExtra {
   lines.push(`Plan ogólny (${r.gmina}): ${r.generalPlan?.summary ?? "gmina spoza listy — sprawdź w BIP"}`);
   if (r.mpzp.status === "found") {
     lines.push(
-      `MPZP: ${r.mpzp.name} — uchwała ${r.mpzp.resolution} z ${r.mpzp.resolutionDate}.` +
+      `MPZP (sprawdzony środek działki): ${r.mpzp.name} — uchwała ${r.mpzp.resolution} z ${r.mpzp.resolutionDate}.` +
         `${r.mpzp.textUrl ? ` Treść: ${r.mpzp.textUrl}` : ""}${r.mpzp.drawingUrl ? ` Rysunek: ${r.mpzp.drawingUrl}` : ""}` +
         " Symbol przeznaczenia odczytaj z rysunku."
     );
@@ -80,12 +85,23 @@ export function paszportSection(r: MiniResult): CardExtra {
   } else {
     lines.push("MPZP: nie sprawdzono automatycznie — sprawdź w geoportalu gminy.");
   }
+  const full = fullPassportFor(plan, r.gmina);
+  lines.unshift(
+    full
+      ? "Pełny paszport: TAK (właściciel w naszym obszarze) — przygotuj po rozmowie."
+      : r.gmina === "inna"
+        ? "Pełny paszport: NIE — gmina spoza obszaru; oddzwoń i oceń, czy pomagamy."
+        : "Pełny paszport: NIE — kupujący/budujący; rozmowa i pomoc (dokumenty, kredyt, nasze oferty)."
+  );
+  const followUp = marketingConsent
+    ? "Follow-up: dzień 1–2 paszport mailem + propozycja spotkania; dzień 7 telefon; dzień 30 SMS (jeśli „sprawdza wartość”); dzień 90 wiadomość o zmianach"
+    : "Follow-up: dzień 1–2 paszport mailem + propozycja spotkania; dzień 7 telefon. Brak zgody marketingowej — bez SMS-ów po 30 i 90 dniach";
   const todo = [
     "Strefa planu ogólnego i obszar uzupełnienia zabudowy (geoportal gminy)",
     "Symbol przeznaczenia w MPZP (jeśli jest plan)",
     "Dojazd i media: potwierdzone / do sprawdzenia",
     "Orientacyjna cena: przedział, tylko pośrednik, z dopiskiem „nie jest to operat szacunkowy”",
-    "Follow-up: dzień 1–2 paszport mailem + propozycja spotkania; dzień 7 telefon; dzień 30 SMS (jeśli „sprawdza wartość”); dzień 90 wiadomość o zmianach",
+    followUp,
   ];
 
   const text = ["PASZPORT – SZKIC (dane z rejestrów, do uzupełnienia przez pośrednika)", ...lines, "Do ustalenia:", ...todo.map((t) => `- ${t}`)].join("\n");

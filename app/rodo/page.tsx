@@ -17,8 +17,8 @@ const sections = [
     content: (
       <>
         Administratorem Twoich danych osobowych jest{" "}
-        <strong>{COMPANY.name}</strong>, z siedzibą pod adresem{" "}
-        <strong>{COMPANY.address.full}</strong>.
+        <strong>{COMPANY.legal.fullName}</strong> (marka {COMPANY.name}, {COMPANY.shortName}), NIP {COMPANY.legal.nip}, REGON {COMPANY.legal.regon}, z siedzibą pod adresem{" "}
+        <strong>{COMPANY.legal.address}</strong>.
         <br />
         Kontakt z administratorem:
         <ul className="list-disc list-inside mt-2 space-y-1">
