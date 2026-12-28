@@ -133,11 +133,10 @@ export default function ONasPage() {
                 profesjonalne biuro nieruchomości, które dobrze zna okolicę.
               </p>
               <p className="text-gray-600 leading-relaxed">
-                Przez lata obsłużyliśmy setki klientów — od pierwszych
-                kupujących po doświadczonych inwestorów. Specjalizujemy się
-                w rynku Barczewa, Olsztyna i powiatu olsztyńskiego. Znamy
-                tutejsze ceny, trendy i specyfikę warmińskich miejscowości
-                lepiej niż ktokolwiek inny.
+                Od {COMPANY.foundingYear} roku obsłużyliśmy ponad 100 klientów — od
+                pierwszych kupujących po doświadczonych inwestorów. Specjalizujemy
+                się w rynku Barczewa, Olsztyna i powiatu olsztyńskiego. Znamy
+                tutejsze ceny, trendy i specyfikę warmińskich miejscowości.
               </p>
               <p className="text-gray-600 leading-relaxed">
                 Jako małe biuro możemy sobie pozwolić na coś, czego duże

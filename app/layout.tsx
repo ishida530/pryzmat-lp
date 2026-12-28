@@ -19,8 +19,7 @@ export const metadata: Metadata = {
     default: `Biuro Nieruchomości Barczewo i Olsztyn | ${COMPANY.shortName}`,
     template: `%s | ${COMPANY.shortName}`,
   },
-  description:
-    "Biuro nieruchomości PRYZMAT — sprzedaż, wynajem i zarządzanie w Barczewie, Olsztynie i powiecie olsztyńskim. 11 lat doświadczenia.",
+  description: `Biuro nieruchomości PRYZMAT — sprzedaż, wynajem i zarządzanie w Barczewie, Olsztynie i powiecie olsztyńskim. ${COMPANY.yearsActive} lat doświadczenia.`,
   robots: { index: true, follow: true },
   icons: {
     icon: [

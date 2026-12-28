@@ -6,8 +6,8 @@ import { useCountUp } from "@/hooks/useCountUp";
 
 const highlights = [
   { numeric: COMPANY.yearsActive, suffix: "", unit: "lat", label: "doświadczenia" },
-  { numeric: 200, suffix: "+", unit: "", label: "transakcji" },
-  { numeric: 3, suffix: "", unit: "powiaty", label: "obsługiwane" },
+  // Potwierdzone przez właściciela (28.12.2026): ponad 100 klientów.
+  { numeric: 100, suffix: "+", unit: "", label: "klientów" },
 ];
 
 function MiniStat({
@@ -82,9 +82,9 @@ export function About() {
             >
               Biuro Nieruchomości PRYZMAT działa w Barczewie od{" "}
               <strong className="text-brand-navy">ponad {COMPANY.yearsActive} lat</strong>. To,
-              co nas wyróżnia, to głęboka znajomość lokalnego rynku —
-              znamy każdą dzielnicę Olsztyna, każdą ulicę Barczewa i
-              specyfikę warmińskich miejscowości.
+              co nas wyróżnia, to dobra znajomość lokalnego rynku —
+              dzielnic Olsztyna, ulic Barczewa i specyfiki warmińskich
+              miejscowości.
             </p>
 
             <p

@@ -54,7 +54,7 @@ const services: Service[] = [
     Icon: CreditCard,
     title: "Pomoc kredytowa (gratis)",
     description:
-      "Bezpłatne pośrednictwo kredytowe. Porównamy oferty banków i pomożemy uzyskać najlepsze warunki.",
+      "Bezpłatne pośrednictwo kredytowe. Porównamy oferty banków i pomożemy wybrać tę, która najlepiej pasuje do Twojej sytuacji.",
   },
   {
     Icon: FileText,

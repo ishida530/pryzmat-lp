@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle2 } from "lucide-react";
 import { leadFormSchema, type LeadFormData } from "@/lib/schemas";
+import { COMPANY } from "@/lib/constants";
 
 // FAZA 3: This card will be replaced by AI chatbot widget
 
@@ -103,10 +104,10 @@ export function Hero() {
               </strong>{" "}
               z{" "}
               <strong className="text-white">
-                11&#8209;letnim doświadczeniem
+                {COMPANY.yearsActive}&#8209;letnim doświadczeniem
               </strong>
-              . Znamy tutejszy rynek lepiej niż ktokolwiek inny — od Barczewa
-              po Olsztyn i całą Warmię.
+              . Dobrze znamy tutejszy rynek — od Barczewa po Olsztyn
+              i całą Warmię.
             </p>
 
             {/* CTAs */}
@@ -134,8 +135,10 @@ export function Hero() {
               style={{ animationDelay: "480ms" }}
             >
               {/* Potwierdzone przez właściciela (28.12.2026): ponad 100 klientów. Bez gwiazdek — brak źródła oceny. */}
+              <CheckCircle2 className="w-5 h-5 text-blue-300 shrink-0" aria-hidden="true" />
               <span className="text-gray-300 text-sm">
-                Zaufało nam ponad 100 klientów z regionu
+                Od {COMPANY.foundingYear} r. obsłużyliśmy ponad 100 klientów
+                z Barczewa, Olsztyna i okolic
               </span>
             </div>
           </div>

@@ -57,7 +57,7 @@ export function Footer() {
               </div>
             </div>
             <p className="text-sm leading-relaxed text-gray-400">
-              Rodzinne biuro nieruchomości z 11-letnim doświadczeniem.
+              Rodzinne biuro nieruchomości z {COMPANY.yearsActive}-letnim doświadczeniem.
               Pomagamy sprzedawać, kupować i wynajmować nieruchomości
               w Barczewie, Olsztynie i okolicach.
             </p>
