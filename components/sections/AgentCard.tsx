@@ -8,7 +8,7 @@ interface Props {
 
 export function AgentCard({ agent }: Props) {
   const initials  = `${agent.firstName.charAt(0)}${agent.lastName.charAt(0)}`.toUpperCase();
-  const photoUrl  = agent.imageId ? `https://img.asariweb.pl/normal/${agent.imageId}` : null;
+  const photoUrl  = agent.imageId ? `https://img.asariweb.pl/thumbnail/${agent.imageId}` : null;
   const fullName  = `${agent.firstName} ${agent.lastName}`;
 
   return (

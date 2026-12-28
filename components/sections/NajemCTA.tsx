@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { BgImage } from "@/components/ui/BgImage";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 
@@ -13,13 +13,12 @@ export function NajemCTA() {
   return (
     <section className="relative overflow-hidden py-20 lg:py-28" aria-labelledby="najem-heading">
       {/* Background property photo — REPLACE with actual photo */}
-      <Image
-        src="https://images.unsplash.com/photo-1560448204-603b3fc33ddc?auto=format&fit=crop&w=1920&q=80"
-        alt="Mieszkanie do wynajęcia w Olsztynie"
-        fill
-        className="object-cover"
-        sizes="100vw"
-      />
+      <BgImage
+          src="https://images.unsplash.com/photo-1560448204-603b3fc33ddc?auto=format&fit=crop&w=1920&q=80"
+          alt="Mieszkanie do wynajęcia w Olsztynie"
+          className="object-cover"
+          quality={45}
+        />
       {/* Dark navy overlay */}
       <div className="absolute inset-0 bg-brand-dark-navy/95" />
 
