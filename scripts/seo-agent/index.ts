@@ -18,6 +18,7 @@ const PLACEHOLDER_PATTERN = /\[(?:PRZYKŁAD|PRZYKLAD|opcjonalnie|uzupełnij|TODO
 function buildInternalLinks(): InternalLink[] {
   return [
     { title: "Aktualne oferty nieruchomości", path: "/oferty" },
+    { title: "Działki pod Olsztynem", path: "/dzialki" },
     { title: "Zarządzanie najmem", path: "/zarzadzanie-najmem" },
     { title: "Bezpłatna konsultacja i kontakt", path: "/kontakt" },
     { title: "O biurze PRYZMAT", path: "/o-nas" },

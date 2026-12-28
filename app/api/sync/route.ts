@@ -1,7 +1,8 @@
 /**
  * POST /api/sync  — synchronizacja ASARI → Neon (Postgres)
  *
- * Wywoływany automatycznie przez Vercel Cron co 30 minut.
+ * Wywoływany automatycznie przez Vercel Cron raz na dobę (vercel.json).
+ * Pełne odświeżenie wszystkich ofert: POST /api/sync?full=1
  * Można też wywołać ręcznie: POST /api/sync z nagłówkiem
  *   Authorization: Bearer <CRON_SECRET>
  *
@@ -70,14 +71,14 @@ const errMsg = (err: unknown) => (err instanceof Error ? err.message : String(er
 // ─── Auth ────────────────────────────────────────────────────────────────────
 
 function isAuthorized(req: Request): boolean {
-  if (!CRON_SECRET) return true; // brak sekretu = lokalne dev
+  if (!CRON_SECRET) return process.env.NODE_ENV !== "production"; // bez sekretu tylko lokalnie
   const auth = req.headers.get("authorization");
   return auth === `Bearer ${CRON_SECRET}`;
 }
 
 // ─── Handler ─────────────────────────────────────────────────────────────────
 
-async function runSync() {
+async function runSync(full = false) {
   const started = Date.now();
 
   // 1. Lista ID z ASARI
@@ -95,6 +96,7 @@ async function runSync() {
 
   // 3. Kategoryzacja
   const toFetch = refs.filter(r => {
+    if (full) return true;
     const cached = dbMap.get(r.id);
     return cached === undefined || cached !== r.lastUpdated;
   });
@@ -282,7 +284,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   try {
-    const result = await runSync();
+    // ?full=1 — ponowne pobranie wszystkich ofert, potrzebne po zmianie mapToOffer w lib/asari.ts.
+    const full = new URL(req.url).searchParams.get("full") === "1";
+    const result = await runSync(full);
     return NextResponse.json(result);
   } catch (err) {
     console.error("[sync] error:", err);

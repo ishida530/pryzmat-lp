@@ -58,7 +58,7 @@ function buildHtml(body: Record<string, string>): string {
         <p style="margin:0;font-size:11px;color:#9ca3af">
           Formularz kontaktowy z
           <a href="${COMPANY.website}/inwestycja-barczewo" style="color:#2E6EC5">
-            pryzmatnieruchomosci.pl/inwestycja-barczewo
+            marzdom.pl/inwestycja-barczewo
           </a>
           · ${new Date().toLocaleString("pl-PL", { timeZone: "Europe/Warsaw" })}
         </p>
@@ -160,7 +160,7 @@ export async function POST(request: NextRequest) {
       });
 
       // ─── Email do użytkownika (potwierdzenie + linki do dokumentów) ───
-      const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.pryzmatnieruchomosci.pl";
+      const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.marzdom.pl";
 
       const dokumentyHtml = `
         <table style="width:100%;border-collapse:collapse;">

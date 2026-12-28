@@ -49,6 +49,17 @@ export function ContactPageForm() {
     }
   }, [defaultSzukasz, setValue]);
 
+  // Link "Formularz" na stronie oferty przekazuje jej tytuł — biuro od razu wie, o co pyta klient.
+  const oferta = searchParams.get("oferta");
+  const temat = searchParams.get("temat");
+  useEffect(() => {
+    if (oferta) {
+      setValue("wiadomosc", `Pytanie o ofertę: ${oferta}\n`);
+    } else if (temat === "dzialka") {
+      setValue("wiadomosc", "Proszę o sprawdzenie działki.\nMiejscowość i numer działki: ");
+    }
+  }, [oferta, temat, setValue]);
+
   async function onSubmit(data: ContactFormData) {
     setLoading(true);
     setServerError("");

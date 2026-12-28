@@ -16,6 +16,7 @@ const PILLAR_LABELS: Record<string, string> = {
   najem: "Najem",
   zakup: "Zakup",
   rynek_lokalny: "Rynek lokalny",
+  dzialki: "Działki",
 };
 
 function ArticlesList() {

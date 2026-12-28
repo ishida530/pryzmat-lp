@@ -91,7 +91,7 @@ const benefits = [
   { Icon: CreditCard, text: "Regularne przelewy co miesiąc — czynsz trafia na czas" },
   { Icon: Wrench, text: "Obsługa awarii 24/7 — reagujemy, Ty odpoczywasz" },
   { Icon: FileText, text: "Pełna dokumentacja — umowy, protokoły, rozliczenia" },
-  { Icon: ShieldCheck, text: "Ubezpieczenie OC każdej usługi zarządzania" },
+  { Icon: ShieldCheck, text: "Umowa najmu i protokół, które chronią właściciela" },
   { Icon: Phone, text: "Jeden numer do wszystkiego — Ty nie rozmawiasz z najemcą" },
 ];
 

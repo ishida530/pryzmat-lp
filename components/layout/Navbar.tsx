@@ -8,6 +8,7 @@ import { COMPANY } from "@/lib/constants";
 
 const navLinks = [
   { href: "/oferty", label: "Oferty" },
+  { href: "/dzialki", label: "Działki" },
   { href: "/#uslugi", label: "Usługi" },
   { href: "/zarzadzanie-najmem", label: "Zarządzanie najmem" },
   { href: "/poradnik", label: "Poradnik" },
@@ -43,7 +44,7 @@ export function Navbar() {
           </Link>
 
           {/* Desktop navigation */}
-          <div className="hidden lg:flex items-center gap-7">
+          <div className="hidden lg:flex items-center gap-4 xl:gap-7">
             {navLinks.map((link) => (
               <Link
                 key={link.href}

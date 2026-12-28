@@ -1,7 +1,7 @@
 // Ported z code94's lib/blog-checks.ts. Progi/domena/nazwa CTA dopasowane do tego projektu:
 // MIN/MAX_WORDS luźno wokół celu 1200–1600 słów z scripts/seo-agent/lib/prompts.ts (nie 400–900
 // jak w code94 — inny, dłuższy format artykułu), CTA komponent to <PoradnikCTA>, domena
-// wewnętrznych linków to pryzmatnieruchomosci.pl. Wszystkie ostrzeżenia non-blocking, tak jak w
+// wewnętrznych linków to marzdom.pl. Wszystkie ostrzeżenia non-blocking, tak jak w
 // oryginale (blokujący jest fact-check w scripts/seo-agent — tu tylko podgląd dla zatwierdzającego).
 import matter from "gray-matter";
 
@@ -77,7 +77,7 @@ export function runContentChecks(rawMdx: string): string[] {
     warnings.push("⚠️ Brak wywołania CTA");
   }
 
-  const hasInternalLink = /\]\(\s*(\/|https?:\/\/(?:www\.)?pryzmatnieruchomosci\.pl)/i.test(content);
+  const hasInternalLink = /\]\(\s*(\/|https?:\/\/(?:www\.)?(?:marzdom|pryzmatnieruchomosci)\.pl)/i.test(content);
   if (!hasInternalLink) {
     warnings.push("⚠️ Brak linku wewnętrznego");
   }

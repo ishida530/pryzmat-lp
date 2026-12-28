@@ -156,6 +156,11 @@ const FEATURE_LABELS: Record<string, string> = {
   Bus:          "Komunikacja autobusowa",
   Train:        "Kolej",
   Tram:         "Tramwaj",
+  Bank:         "Bank",
+  Pool:         "Basen w pobliżu",
+  ShoppingCenter: "Centrum handlowe",
+  Fitness:      "Siłownia w pobliżu",
+  Hospital:     "Szpital",
 };
 
 // ---------------------------------------------------------------------------
@@ -170,15 +175,21 @@ export function asariThumbnailUrl(imageId: number): string {
   return `https://img.asariweb.pl/thumbnail/${imageId}`;
 }
 
-function stripHtml(html: string): string {
+// Koniec akapitu, punktu listy i <br> to nowa linia — strona oferty wyświetla ją (whitespace-pre-line).
+// Bez tego sąsiednie linie sklejały się w jedno słowo ("35 m szerokość75 m długość").
+export function stripHtml(html: string): string {
   return html
-    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/\s+/g, " ")
+    .replace(/<li[^>]*>/gi, "\n• ")
+    .replace(/<br\s*\/?>|<\/(?:p|div|li|ul|ol|h[1-6]|tr)>/gi, "\n")
     .replace(/<[^>]+>/g, "")
     .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
-    .replace(/\s+/g, " ")
+    .replace(/[ \t]+/g, " ")
+    .replace(/ ?\n ?/g, "\n")
+    .replace(/\n{2,}/g, "\n")
     .trim();
 }
 
@@ -219,7 +230,14 @@ export function mapToOffer(listing: AsariListing): Offer {
   };
 
   const city = listing.location?.locality ?? "—";
-  const area = listing.lotArea ?? listing.totalArea ?? listing.livingArea ?? 0;
+  // Dla domów i lokali metraż to powierzchnia budynku, a działka trafia do cech oferty.
+  const buildingArea = listing.totalArea ?? listing.livingArea;
+  const isLot = type === "Działka";
+  const area = (isLot ? listing.lotArea ?? buildingArea : buildingArea ?? listing.lotArea) ?? 0;
+  const lotFeature =
+    !isLot && buildingArea && listing.lotArea
+      ? [`Działka: ${String(listing.lotArea).replace(".", ",")} m²`]
+      : [];
 
   const photoIds = (listing.images ?? [])
     .filter((img) => !img.isScheme)
@@ -231,6 +249,7 @@ export function mapToOffer(listing: AsariListing): Offer {
   const description = listing.description ? stripHtml(listing.description) : "";
 
   const features = [
+    ...lotFeature,
     ...(listing.availableNeighborhoodList ?? []),
     ...(listing.communicationList ?? []),
   ].map((f) => FEATURE_LABELS[f] ?? f);

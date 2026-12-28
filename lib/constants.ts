@@ -18,7 +18,8 @@ export const COMPANY = {
   phoneDisplay: "+48 503 397 360",
   email: "biuro@marzdom.pl",
   formEmail: "kontakt@marzdom.pl",
-  website: "https://www.pryzmatnieruchomosci.pl",
+  // Adres używany w canonical, sitemap i podglądach linków. Zmiana domeny = NEXT_PUBLIC_SITE_URL na Vercelu.
+  website: (process.env.NEXT_PUBLIC_SITE_URL || "https://www.marzdom.pl").replace(/\/+$/, ""),
   hours: {
     weekdays: "Pon–Pt: 9:00–20:00",
     saturday: "Sob: 10:00–15:00",
@@ -33,7 +34,7 @@ export const COMPANY = {
   commission: "2,5%",
   stats: [
     { value: `${new Date().getFullYear() - foundingYear} lat`, label: "doświadczenia na lokalnym rynku" },
-    { value: "100%", label: "transakcji ubezpieczonych OC" },
+    { value: "7 dni", label: "w tygodniu jesteśmy pod telefonem" },
     { value: "2,5%", label: "prowizja uczciwa i przejrzysta" },
     { value: "0 zł", label: "pomoc kredytowa dla klientów" },
   ],

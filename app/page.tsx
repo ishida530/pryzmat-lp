@@ -49,13 +49,6 @@ const localBusinessSchema = {
     { "@type": "AdministrativeArea", name: "powiat olsztyński" },
   ],
   priceRange: COMPANY.commission,
-  aggregateRating: {
-    "@type": "AggregateRating",
-    ratingValue: "5",
-    reviewCount: "3",
-    bestRating: "5",
-    worstRating: "1",
-  },
   openingHoursSpecification: [
     {
       "@type": "OpeningHoursSpecification",

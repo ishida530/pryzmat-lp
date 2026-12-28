@@ -1,6 +1,6 @@
 /** @type {import('next-sitemap').IConfig} */
 module.exports = {
-  siteUrl: process.env.SITE_URL || "https://www.pryzmatnieruchomosci.pl",
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL || "https://www.marzdom.pl",
   generateRobotsTxt: true,
   robotsTxtOptions: {
     policies: [
@@ -14,6 +14,7 @@ module.exports = {
   additionalPaths: async (config) => {
     const paths = [
       await config.transform(config, "/oferty"),
+      await config.transform(config, "/dzialki"),
       await config.transform(config, "/zespol"),
       await config.transform(config, "/poradnik"),
     ];
@@ -51,6 +52,7 @@ module.exports = {
     const priorities = {
       "/": 1.0,
       "/oferty": 0.9,
+      "/dzialki": 0.9,
       "/zarzadzanie-najmem": 0.9,
       "/kontakt": 0.8,
       "/o-nas": 0.7,

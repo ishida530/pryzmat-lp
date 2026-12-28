@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { COMPANY } from "@/lib/constants";
 
-// Creates a lead in ASARI CRM. Runs fire-and-forget — never blocks the response.
+// Creates a lead in ASARI CRM. Never throws; gives up after 5 s.
 async function createAsariLead(body: Record<string, string>) {
   const userId = process.env.ASARI_USER_ID;
   const token  = process.env.ASARI_TOKEN;
@@ -29,6 +29,7 @@ async function createAsariLead(body: Record<string, string>) {
         "Content-Type": "application/x-www-form-urlencoded",
       },
       body: params.toString(),
+      signal: AbortSignal.timeout(5000),
     });
 
     if (!res.ok) {
@@ -44,6 +45,15 @@ async function createAsariLead(body: Record<string, string>) {
   } catch (err) {
     console.warn("[ASARI lead] request failed:", err);
   }
+}
+
+// Treść formularza pochodzi od obcych osób — bez tego HTML z wiadomości trafiłby do skrzynki biura.
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
 const fieldLabels: Record<string, string> = {
@@ -64,9 +74,9 @@ function buildHtml(body: Record<string, string>, subject: string): string {
       ([k, v]) =>
         `<tr>
           <td style="padding:6px 16px 6px 0;font-weight:600;color:#1B3A6B;white-space:nowrap;vertical-align:top">
-            ${fieldLabels[k] ?? k}
+            ${escapeHtml(fieldLabels[k] ?? k)}
           </td>
-          <td style="padding:6px 0;color:#374151">${v}</td>
+          <td style="padding:6px 0;color:#374151;white-space:pre-line">${escapeHtml(v)}</td>
         </tr>`
     )
     .join("");
@@ -79,7 +89,7 @@ function buildHtml(body: Record<string, string>, subject: string): string {
           <p style="color:#fff;font-size:18px;font-weight:800;margin:0;line-height:1.2">
             PRYZMAT — nowe zgłoszenie
           </p>
-          <p style="color:#93c5fd;font-size:13px;margin:4px 0 0">${subject}</p>
+          <p style="color:#93c5fd;font-size:13px;margin:4px 0 0">${escapeHtml(subject)}</p>
         </div>
       </div>
       <div style="border:1px solid #e5e7eb;border-top:none;padding:28px 32px;border-radius:0 0 10px 10px;background:#fff">
@@ -106,7 +116,12 @@ function buildText(body: Record<string, string>): string {
 
 export async function POST(request: NextRequest) {
   try {
-    const body: Record<string, string> = await request.json();
+    // Tylko znane pola i tylko teksty — reszta żądania jest ignorowana.
+    const raw = await request.json();
+    const body: Record<string, string> = {};
+    for (const key of Object.keys(fieldLabels)) {
+      if (typeof raw?.[key] === "string") body[key] = raw[key].trim().slice(0, 5000);
+    }
 
     if (!body.imie || !body.telefon) {
       return NextResponse.json(
@@ -153,8 +168,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Fire-and-forget: create lead in ASARI CRM without blocking the response
-    createAsariLead(body);
+    // Czekamy na zapis leada: na Vercelu funkcja może zostać zatrzymana zaraz po odpowiedzi.
+    // createAsariLead sam łapie błędy, więc awaria CRM nie psuje formularza.
+    await createAsariLead(body);
 
     return NextResponse.json({ success: true });
   } catch (error) {

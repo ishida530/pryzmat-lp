@@ -45,11 +45,15 @@ export async function generateMetadata({ params }: OfferDetailPageProps): Promis
         ? `Cena: ${offer.price.toLocaleString("pl-PL")} zł.`
         : `Czynsz: ${offer.price.toLocaleString("pl-PL")} zł/mies.`
       : "Cena do negocjacji.";
-  return createMetadata(
+  const metadata = createMetadata(
     offer.title,
     `${offer.title} — ${offer.area} m² w ${offer.location}. ${priceLabel}`,
     `/oferty/${params.slug}`
   );
+  // Oferta zdjęta z ASARI: strona zostaje dla starych linków, ale znika z wyników Google.
+  return offer.status === "Cancelled"
+    ? { ...metadata, robots: { index: false, follow: true } }
+    : metadata;
 }
 
 function formatPrice(price: number) {
@@ -64,7 +68,7 @@ async function ListingDetailContent({ slug }: { slug: string }) {
   const offer = await getListingBySlug(slug);
   if (!offer) notFound();
 
-  const similarOffers = await getSimilarListings(offer.id, 3);
+  const similarOffers = await getSimilarListings(offer, 3);
 
   return (
     <>
@@ -85,6 +89,14 @@ async function ListingDetailContent({ slug }: { slug: string }) {
       {offer.status === "Closed" && (
         <div className="bg-gray-700 text-white text-center py-2 text-sm font-bold tracking-wide">
           Ta nieruchomość została sprzedana
+        </div>
+      )}
+      {offer.status === "Cancelled" && (
+        <div className="bg-gray-700 text-white text-center py-2 text-sm font-bold tracking-wide">
+          Ta oferta jest nieaktualna.{" "}
+          <Link href="/oferty" className="underline">
+            Zobacz aktualne oferty
+          </Link>
         </div>
       )}
       {offer.status === "Pending" && (
@@ -120,7 +132,7 @@ async function ListingDetailContent({ slug }: { slug: string }) {
                 </div>
                 <span
                   className={`inline-block text-sm font-bold px-4 py-2 rounded-full shrink-0 ml-4 ${
-                    offer.status === "Closed"
+                    offer.status === "Closed" || offer.status === "Cancelled"
                       ? "bg-gray-200 text-gray-600"
                       : offer.status === "Pending"
                       ? "bg-amber-100 text-amber-700"
@@ -131,6 +143,8 @@ async function ListingDetailContent({ slug }: { slug: string }) {
                 >
                   {offer.status === "Closed"
                     ? "Sprzedana"
+                    : offer.status === "Cancelled"
+                    ? "Nieaktualna"
                     : offer.status === "Pending"
                     ? "Zarezerwowana"
                     : offer.purpose === "sprzedaz"

@@ -13,7 +13,7 @@ export type BlogFrontmatter = {
   date: string;
   slug: string;
   city?: string;
-  pillar?: "sprzedaz" | "najem" | "zakup" | "rynek_lokalny";
+  pillar?: "sprzedaz" | "najem" | "zakup" | "rynek_lokalny" | "dzialki";
   targetKeyword?: string;
 };
 

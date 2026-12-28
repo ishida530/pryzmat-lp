@@ -111,14 +111,16 @@ const _queryListingBySlug = unstable_cache(
 );
 
 const _querySimilarListings = unstable_cache(
-  async (excludeId: number, limit: number): Promise<DbListing[]> =>
+  async (excludeId: number, limit: number, type: string, purpose: string): Promise<DbListing[]> =>
     query("getSimilarListings", () => sql`
       select * from listings
       where id <> ${excludeId}
-      order by id desc
+        and status = 'Active'
+        and purpose = ${purpose}
+      order by (type = ${type}) desc, id desc
       limit ${limit}
     `),
-  ["db-similar-listings"],
+  ["db-similar-listings-v2"],
   { revalidate: 1800, tags: ["listings"] }
 );
 
@@ -143,8 +145,12 @@ export async function getListingBySlug(slug: string): Promise<Offer | null> {
   return null;
 }
 
-export async function getSimilarListings(excludeId: number, limit = 3): Promise<Offer[]> {
-  const rows = await _querySimilarListings(excludeId, limit);
+// Tylko aktywne oferty tego samego rodzaju transakcji, najpierw ten sam typ nieruchomości.
+export async function getSimilarListings(
+  offer: Pick<Offer, "id" | "type" | "purpose">,
+  limit = 3
+): Promise<Offer[]> {
+  const rows = await _querySimilarListings(offer.id, limit, offer.type, offer.purpose);
   return rows.map(toOffer);
 }
 

@@ -1,13 +1,13 @@
 "use client";
-import { Shield, Calendar, CreditCard, MapPin } from "lucide-react";
+import { Phone, Calendar, CreditCard, MapPin } from "lucide-react";
 import { COMPANY } from "@/lib/constants";
 import { useInView } from "@/hooks/useInView";
 
 const trustItems = [
   {
-    Icon: Shield,
-    label: "OC każdej transakcji",
-    detail: "Każda transakcja ubezpieczona",
+    Icon: Phone,
+    label: "Dostępni 7 dni w tygodniu",
+    detail: "Także w soboty i niedziele",
   },
   {
     Icon: Calendar,

@@ -7,7 +7,7 @@ import { getAllPosts } from "../../../lib/blog";
 import { DEDUP_WINDOW_DAYS, LOCATIONS, PILLARS } from "../config";
 import { Pillar, Topic } from "./types";
 
-const GROUPS: Pillar["group"][] = ["sprzedaz-zakup", "najem"];
+const GROUPS: Pillar["group"][] = ["dzialki", "sprzedaz-zakup", "najem"];
 
 function pillarsInGroup(group: Pillar["group"]): Pillar[] {
   return PILLARS.filter((p) => p.group === group);
@@ -17,8 +17,7 @@ function buildTargetKeyword(pillar: Pillar, city: string): string {
   return `${pillar.label} ${city}`;
 }
 
-// Deterministyczna sekwencja round-robin: parzyste pozycje → grupa "sprzedaz-zakup",
-// nieparzyste → grupa "najem" (naprzemiennie 50/50). Wewnątrz grupy filary i miasta
+// Deterministyczna sekwencja round-robin: grupy z GROUPS idą po kolei. Wewnątrz grupy filary i miasta
 // cyklują niezależnie, więc kolejne wywołania nie powtarzają tej samej pary zanim
 // nie przejdą przez wszystkie kombinacje.
 function candidateAt(n: number): { city: string; pillar: Pillar } {
@@ -43,7 +42,9 @@ export async function pickNextTopic(): Promise<Topic> {
   );
 
   const total = posts.length;
-  const maxSlots = LOCATIONS.length * PILLARS.length;
+  // Grupy mają różną liczbę filarów, więc pełny cykl wyznacza największa z nich.
+  const largestGroup = Math.max(...GROUPS.map((g) => pillarsInGroup(g).length));
+  const maxSlots = LOCATIONS.length * GROUPS.length * largestGroup;
 
   for (let offset = 0; offset < maxSlots; offset++) {
     const { city, pillar } = candidateAt(total + offset);

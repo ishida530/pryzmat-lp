@@ -19,8 +19,13 @@ export const LOCATIONS: Location[] = [
   { name: "Świątki", slug: "swiatki", fullTrust: false },
 ];
 
-// Rotacja naprzemienna 50/50 między grupą "sprzedaz-zakup" i "najem" — patrz topic-picker.ts.
+// Rotacja po równo między grupami "dzialki", "sprzedaz-zakup" i "najem" — patrz topic-picker.ts.
 export const PILLARS: Pillar[] = [
+  {
+    id: "dzialki",
+    label: "działki budowlane i warunki zabudowy",
+    group: "dzialki",
+  },
   {
     id: "sprzedaz",
     label: "sprzedaż nieruchomości",

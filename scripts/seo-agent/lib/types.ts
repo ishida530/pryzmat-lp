@@ -5,9 +5,9 @@ export interface Location {
 }
 
 export interface Pillar {
-  id: "sprzedaz" | "najem" | "zakup" | "rynek_lokalny";
+  id: "sprzedaz" | "najem" | "zakup" | "rynek_lokalny" | "dzialki";
   label: string;
-  group: "sprzedaz-zakup" | "najem";
+  group: "dzialki" | "sprzedaz-zakup" | "najem";
 }
 
 export interface Topic {

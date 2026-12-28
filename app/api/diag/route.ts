@@ -14,7 +14,16 @@ import { NextResponse } from "next/server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(req: Request) {
+  // W produkcji tylko z nagłówkiem Authorization: Bearer <CRON_SECRET>.
+  const secret = process.env.CRON_SECRET;
+  if (
+    process.env.NODE_ENV === "production" &&
+    (!secret || req.headers.get("authorization") !== `Bearer ${secret}`)
+  ) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+
   const result: Record<string, unknown> = {};
 
   // 1. Zmienne środowiskowe

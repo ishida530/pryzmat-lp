@@ -57,6 +57,7 @@ const CTA_BY_PILLAR_ID: Record<Topic["pillar"]["id"], string> = {
   najem: "/zarzadzanie-najmem",
   zakup: "/oferty",
   rynek_lokalny: "/oferty",
+  dzialki: "/dzialki",
 };
 
 function formatFacts(facts: SourcedFact[]): string {

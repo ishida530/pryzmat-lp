@@ -11,6 +11,7 @@ export const PILLAR_LABELS: Record<string, string> = {
   najem: "Najem",
   zakup: "Zakup",
   rynek_lokalny: "Rynek lokalny",
+  dzialki: "Działki",
 };
 
 export function renderArticleOg(params: { title: string; pillar?: string; city?: string }): ImageResponse {
@@ -60,7 +61,7 @@ export function renderArticleOg(params: { title: string; pillar?: string; city?:
               BIURO NIERUCHOMOŚCI
             </span>
           </div>
-          <span style={{ color: "#d1d5db", fontSize: "24px" }}>pryzmatnieruchomosci.pl</span>
+          <span style={{ color: "#d1d5db", fontSize: "24px" }}>marzdom.pl</span>
         </div>
       </div>
     ),

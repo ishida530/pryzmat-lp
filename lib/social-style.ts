@@ -7,7 +7,7 @@
 import { COMPANY } from "./constants";
 
 export const BRAND_HASHTAG = "#pryzmatnieruchomosci";
-export const SITE_LABEL = "pryzmatnieruchomosci.pl";
+export const SITE_LABEL = "marzdom.pl";
 
 const COMMON = [
   "Pisz jako rzeczowy lokalny ekspert z Barczewa, działający w Olsztynie i powiecie olsztyńskim — nie jak sprzedawca.",
@@ -31,7 +31,7 @@ export const PLATFORM_GUIDES = {
   ].join("\n"),
   INSTAGRAM: [
     COMMON,
-    "Forma bezosobowa albo \"Państwo\". Link w opisie nie jest klikalny — nigdy nie wklejaj URL, pisz „link w bio → pryzmatnieruchomosci.pl”.",
+    "Forma bezosobowa albo \"Państwo\". Link w opisie nie jest klikalny — nigdy nie wklejaj URL, pisz „link w bio → marzdom.pl”.",
     "ARTYKUŁ: 500–900 znaków, krótkie linie, pierwsza linia ze słowami kluczowymi tematu i miejscowości. Daj 2–3 wnioski z opisu artykułu (📌 na początku linii), potem CTA do linku w bio, opcjonalnie „Zapisz na później”.",
     `OFERTA: 400–700 znaków. Pierwsza linia według wzoru: ${LISTING_HEADLINE}. Potem 3–4 linie cech z danych z 📍📐💰, na końcu link w bio, „Kontakt: ${COMPANY.phoneDisplay}” i zaproszenie do wiadomości prywatnej.`,
     "Hashtagi 3–5 (limit Instagrama to 5): 1–2 lokalne (miejscowość, #warmia), 1–2 tematyczne (#sprzedazmieszkania, #mieszkanienasprzedaz), marka.",

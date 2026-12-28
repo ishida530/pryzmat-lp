@@ -48,7 +48,7 @@ const services: Service[] = [
     title: "Działki i grunty",
     description:
       "Obrót działkami budowlanymi, rolnymi i inwestycyjnymi. Znajdziemy kupca lub idealną parcelę.",
-    href: "/oferty",
+    href: "/dzialki",
   },
   {
     Icon: CreditCard,
