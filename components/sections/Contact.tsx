@@ -7,6 +7,7 @@ import { Phone, Mail, MapPin, Clock, CheckCircle2 } from "lucide-react";
 import { contactFormSchema, type ContactFormData } from "@/lib/schemas";
 import { COMPANY } from "@/lib/constants";
 import { useInView } from "@/hooks/useInView";
+import { trackEvent } from "@/lib/analytics";
 
 // FAZA 3: Add AI chat button here
 
@@ -36,6 +37,7 @@ export function Contact() {
         body: JSON.stringify({ ...data, source: "contact_section", elapsedMs: Date.now() - mountedAt.current }),
       });
       if (res.ok) {
+        trackEvent("Formularz kontaktowy wysłany", { formularz: "contact_section", cel: data.szukasz });
         setSubmitted(true);
         reset();
       } else {

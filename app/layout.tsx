@@ -6,6 +6,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { MobileContactBar } from "@/components/layout/MobileContactBar";
 import { ContactTracker } from "@/components/analytics/ContactTracker";
+import { Analytics } from "@vercel/analytics/next";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { COMPANY } from "@/lib/constants";
 
@@ -46,6 +47,8 @@ export default function RootLayout({
         <Footer />
         <MobileContactBar />
         <ContactTracker />
+        {/* Vercel Web Analytics: odsłony bez cookies; działa po włączeniu w panelu projektu. */}
+        <Analytics />
       </body>
     </html>
   );

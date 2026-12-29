@@ -8,6 +8,7 @@ import { parcelFormSchema, type ParcelFormData } from "@/lib/schemas";
 import { COMPANY } from "@/lib/constants";
 import { GMINY, MINI_DISCLAIMER } from "@/lib/geo/plany-ogolne";
 import { fullPassportFor, type MiniResult } from "@/lib/geo/paszport";
+import { trackEvent } from "@/lib/analytics";
 
 const inputClass =
   "w-full border border-gray-200 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-transparent placeholder-gray-400 transition bg-white";
@@ -170,6 +171,7 @@ export function ParcelCheckForm() {
       const body = await res.json().catch(() => ({}));
       if (res.ok) {
         setResult(body.result ?? null);
+        trackEvent("Paszport działki wysłany", { gmina: data.gmina, cel: data.plan });
         setPlan(data.plan);
         setDone(true);
       } else {
