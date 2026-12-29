@@ -18,7 +18,7 @@ import {
 import { COMPANY } from "@/lib/constants";
 import { getAllListings, getListingBySlug, getSimilarListings, type Listing } from "@/lib/db";
 import { asariImageUrl } from "@/lib/asari";
-import { offerAreas, offerMetaDescription } from "@/lib/offer-seo";
+import { offerAreas, offerMetaDescription, showPriceM2 } from "@/lib/offer-seo";
 import { getAllPosts } from "@/lib/blog";
 import { ImageGallery } from "@/components/sections/ImageGallery";
 import { ListingMap } from "@/components/sections/ListingMap";
@@ -338,8 +338,7 @@ async function ListingDetailContent({ offer }: { offer: Listing }) {
                     <span className="text-2xl text-gray-500">Cena do negocjacji</span>
                   )}
                 </p>
-                {/* Dom bez powierzchni budynku (np. siedlisko): cena za m² z ASARI nie pasuje do pokazanej działki. */}
-                {offer.priceM2 && offer.priceM2 > 0 && (offer.type === "Działka" || offerAreas(offer).building) && (
+                {offer.priceM2 && showPriceM2(offer) && (
                   <p className="text-sm text-gray-500 mt-1">
                     {formatPrice(offer.priceM2)} / m²
                   </p>

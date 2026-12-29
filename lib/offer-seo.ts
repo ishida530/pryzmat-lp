@@ -93,6 +93,17 @@ export function offerAreas(offer: Pick<Offer, "type" | "area" | "features">): {
   return { building: area };
 }
 
+// Od takiej działki cena domu to w dużej części cena ziemi (siedlisko), więc zł/m² domu myli.
+const LARGE_LOT_MIN = 3000;
+
+/** Czy pokazać cenę za m²: przy domu tylko ze znaną powierzchnią budynku i bez dużej działki. */
+export function showPriceM2(offer: Pick<Offer, "type" | "area" | "features" | "priceM2">): boolean {
+  if (!offer.priceM2 || offer.priceM2 <= 0) return false;
+  if (offer.type === "Działka") return true;
+  const { building, lot } = offerAreas(offer);
+  return building !== undefined && (lot ?? 0) < LARGE_LOT_MIN;
+}
+
 // ─── Tytuły wersalikami (K3) ─────────────────────────────────────────────────
 
 // Skróty zostawiane wersalikami.
