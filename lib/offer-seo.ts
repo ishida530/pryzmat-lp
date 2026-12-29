@@ -232,7 +232,7 @@ function priceLabel(offer: OfferLike): string {
   // Cena za m² tylko dla działek i mieszkań — tam metraż jest jednoznaczny.
   const { building, lot } = offerAreas(offer);
   const perArea = offer.type === "Działka" ? lot : offer.type === "Mieszkanie" ? building : undefined;
-  const perM2 = offer.priceM2 && offer.priceM2 > 0 ? offer.priceM2 : perArea ? offer.price / perArea : 0;
+  const perM2 = !perArea ? 0 : offer.priceM2 && offer.priceM2 > 0 ? offer.priceM2 : offer.price / perArea;
   return perM2 >= 1 ? `${value} (${nf(Math.round(perM2), 0)} zł/m²)` : value;
 }
 
