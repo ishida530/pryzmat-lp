@@ -11,14 +11,8 @@ import { smsDraft } from "@/lib/leads/sms";
 import { hashIp, signLeadId } from "@/lib/leads/token";
 import { insertLead, recentLeadsFromIp, updateLeadDelivery } from "@/lib/leads/store";
 import { smtpFrom, smtpTransport } from "@/lib/leads/mailer";
-import {
-  CONFIRMATION_SUBJECT,
-  cardHtml,
-  cardSubject,
-  cardText,
-  confirmationHtml,
-  confirmationText,
-} from "@/lib/leads/emails";
+import { cardHtml, cardSubject, cardText } from "@/lib/leads/emails";
+import { parcelConfirmation } from "@/lib/leads/client-emails";
 import { lookupParcel } from "@/lib/geo/uldk";
 import { lookupMpzp } from "@/lib/geo/mpzp";
 import { buildMiniResult, paszportSection } from "@/lib/geo/paszport";
@@ -137,31 +131,30 @@ export async function POST(request: NextRequest) {
         ? Promise.resolve(null)
         : createAsariLead({ name: data.imie || "Paszport działki", phone: data.telefon, email: data.email || undefined }),
       transport
-        ? transport
-            .sendMail({
+        ? // `async`: błąd szablonu też trafia do alertMailFailure, a nie do ogólnego błędu 500.
+          (async () =>
+            transport.sendMail({
               from: smtpFrom("Paszport działki Marzdom"),
               to: process.env.SMTP_TO || COMPANY.email,
               replyTo: data.email || undefined,
               subject: `${cardSubject(card, data.imie || "bez imienia", data.telefon)} – ${parcelLabel.slice(0, 40)}`,
               html: cardHtml(card, payload, sms, contactedUrl, extra),
               text,
-            })
+            }))()
             .then(
               () => { mailSent = true; },
               (error) => alertMailFailure(text, error)
             )
         : Promise.resolve(console.warn("[PASZPORT] SMTP nie skonfigurowany.\n", text)),
+      // `async`: ewentualny błąd szablonu trafia do catch i nie blokuje zgłoszenia.
       transport && data.email && card.priority !== "spam"
-        ? transport
-            .sendMail({
+        ? (async () =>
+            transport.sendMail({
               from: smtpFrom(`${COMPANY.name} (${COMPANY.shortName})`),
               to: data.email,
               replyTo: COMPANY.email,
-              subject: CONFIRMATION_SUBJECT,
-              html: confirmationHtml(data.imie ?? ""),
-              text: confirmationText(data.imie ?? ""),
-            })
-            .catch((error) => console.warn("[PASZPORT] Potwierdzenie do klienta nie wyszło:", error))
+              ...parcelConfirmation({ name: data.imie, phone: data.telefon, plan: data.plan, result }),
+            }))().catch((error) => console.warn("[PASZPORT] Potwierdzenie do klienta nie wyszło:", error))
         : Promise.resolve(),
     ]);
 

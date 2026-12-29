@@ -47,7 +47,8 @@ export function nextCallSlots(now = new Date(), count = 2, minLeadMin = 60): str
 }
 
 function clip(text: string, max: number) {
-  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
+  const chars = Array.from(text); // znaki, nie jednostki UTF-16 — inaczej przecięte emoji psuje link sms:
+  return chars.length > max ? `${chars.slice(0, max - 1).join("")}…` : text;
 }
 
 export function smsDraft(card: LeadCard, now = new Date()): string {
