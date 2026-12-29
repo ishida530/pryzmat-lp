@@ -31,8 +31,8 @@ Plik do kontynuacji pracy w nowej sesji. Najpierw przeczytaj ten plik, potem dok
 - Vercel → Team Settings → Data Preferences: „Improve models with my data” WYŁĄCZONE (28.12.2026, za zgodą właściciela).
 
 ## W toku / następne kroki techniczne
-- Jeśli `main` nie zawiera jeszcze d0c48cf: `git push origin naprawy-i-dzialki:main`, potem sprawdzić produkcję (strony 200, `curl -I /zespol` → X-Vercel-Cache HIT, robots.txt bez Host, oferty bez „pryzmatnieruchomosci”, PageSpeed mobile).
-- RĘCZNIE w Neon Console → SQL Editor: `db/migracja-retencja-12m.sql` (skraca termin usunięcia istniejących zgłoszeń do 12 mies.). Uwaga: po migracji najbliższy cron NIEODWRACALNIE usunie zgłoszenia starsze niż 12 mies. (bez umowy) — najpierw kontrolny `select count(*)…` z końca pliku.
+- Produkcja (main = 0850e35) wdrożona i sprawdzona 28.12.2026; po syncu sprawdzić jeszcze (strony 200, `curl -I /zespol` → X-Vercel-Cache HIT, robots.txt bez Host, oferty bez „pryzmatnieruchomosci”, PageSpeed mobile).
+- Migracja `db/migracja-retencja-12m.sql` WYKONANA 29.12.2026 w Neon Console (projekt morning-haze-20192856, gałąź main): domyślnie 12 mies., 2 zgłoszenia skrócone, najbliższe usunięcie 28.12.2027, nic nie zostało usunięte.
 - Worktree `C:\pryzmat\wt-seo` i `C:\pryzmat\wt-leady` (gałęzie zespol-seo, zespol-leady) są scalone — można usunąć (`git worktree remove`). Nie ruszać `C:/pryzmat/pryzmat-fix`.
 - Pozostałe z planu SEO (kroki 5+): daty lastmod w sitemap-oferty, favicon.png/apple-touch-icon (404), opisy meta ofert (T5), dłuższe odświeżanie ofert (T17).
 - Decyzja: karty na /oferty mają miniatury ASARI 180×120 (rozmyte) — zostawić czy `normal` (ostre, 80–300 KB/kartę).
