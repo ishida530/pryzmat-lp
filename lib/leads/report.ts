@@ -3,6 +3,21 @@ import { COMPANY } from "@/lib/constants";
 import { escapeHtml } from "./escape";
 import { INTENT_LABEL, PRIORITY_LABEL, type Intent, type Priority } from "./rules";
 import { signLeadId } from "./token";
+import { PRIORITY_COLOR } from "./emails";
+import {
+  COLOR,
+  SITE_LABEL,
+  callout,
+  dataTable,
+  emailLayout,
+  heading1,
+  link,
+  list,
+  paragraph,
+  phoneDigits,
+  section,
+  textFooter,
+} from "@/lib/email/layout";
 import { generalPlansReminder, type GeneralPlansReminder } from "@/lib/geo/plany-ogolne";
 
 // Codzienny mail kontrolny dla biura (cron /api/cron/zgloszenia):
@@ -131,15 +146,16 @@ function plansReminderText(p: GeneralPlansReminder): string[] {
 }
 
 function plansReminderHtml(p: GeneralPlansReminder): string {
-  return `<h2 style="font-size:18px;color:#B45309;margin:28px 0 8px">Przypomnienie: sprawdź plany ogólne gmin</h2>
-    <p style="margin:0 0 8px;color:#4B5563">${escapeHtml(plansIntro(p))} ${escapeHtml(PLANS_HOWTO)}</p>
-    <ul style="margin:0;padding-left:18px;font-size:14px">${p.links
-      .map(
-        (l) =>
-          `<li><a href="${escapeHtml(l.url)}" style="color:#1B3A6B">${escapeHtml(l.gmina)}</a> <span style="color:#6B7280">(${escapeHtml(planStatusLabel(l.status))})</span></li>`
-      )
-      .join("")}</ul>`;
+  return section(
+    "Przypomnienie: sprawdź plany ogólne gmin",
+    callout(`${escapeHtml(plansIntro(p))} ${escapeHtml(PLANS_HOWTO)}`, PRIORITY_COLOR.cieply.bg) +
+      `<div style="height:12px;line-height:12px;font-size:0">&nbsp;</div>` +
+      list(p.links.map((l) => `${link(l.url, l.gmina)} (${escapeHtml(planStatusLabel(l.status))})`))
+  );
 }
+
+const REPORT_NOTE = `Raport automatyczny z ${SITE_LABEL} (codziennie rano).`;
+const NO_REACTION_DATA = "brak danych (nikt nie kliknął „Kontakt nawiązany”)";
 
 export function reportSubject(pending: PendingLead[], weekly: WeeklyStats | null): string {
   const parts: string[] = [];
@@ -168,51 +184,77 @@ export function reportText(pending: PendingLead[], weekly: WeeklyStats | null): 
       "",
       `Zgłoszenia: ${total} (GORĄCE ${weekly.byPriority.goracy}, CIEPŁE ${weekly.byPriority.cieply}, ZIMNE ${weekly.byPriority.zimny}), SPAM ${weekly.byPriority.spam}`,
       `Potwierdzony kontakt: ${weekly.contacted} z ${total}`,
-      `Mediana czasu reakcji: ${weekly.medianReactionMin === null ? "brak danych (nikt nie kliknął „Kontakt nawiązany”)" : duration(weekly.medianReactionMin)}`,
+      `Mediana czasu reakcji: ${weekly.medianReactionMin === null ? NO_REACTION_DATA : duration(weekly.medianReactionMin)}`,
       `Kliknięcia na stronie: telefon ${weekly.clicks.tel}, WhatsApp ${weekly.clicks.whatsapp}; wysłane formularze ${weekly.clicks.formularz}`
     );
     if (weekly.plansReminder) lines.push("", "", ...plansReminderText(weekly.plansReminder));
   }
-  lines.push("", `Raport automatyczny z ${COMPANY.website.replace(/^https?:\/\//, "")} (codziennie rano).`);
+  lines.push("", REPORT_NOTE, "", textFooter());
   return lines.join("\n");
 }
 
+function badge(priority: Priority): string {
+  const c = PRIORITY_COLOR[priority];
+  return `<span style="background-color:${c.bg};color:${c.fg};font-size:12px;font-weight:700;padding:3px 8px;border-radius:4px">${PRIORITY_LABEL[priority]}</span>`;
+}
+
+function pendingRow(l: PendingLead): string {
+  const url = contactedUrl(l.id);
+  const dial = phoneDigits(l.phone);
+  return `<tr><td style="padding:14px 0;border-top:1px solid ${COLOR.line};font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:${COLOR.ink};word-break:break-word">
+${badge(l.priority)} &nbsp;<span style="font-size:13px;color:${COLOR.muted}">${escapeHtml(when(l.created_at))}</span><br>
+<strong>${escapeHtml(l.name || "(bez imienia)")}</strong> &middot; ${dial ? link(`tel:${dial}`, l.phone, COLOR.navy) : escapeHtml(l.phone)}${what(l) ? `<br><span style="color:${COLOR.muted}">${escapeHtml(what(l))}</span>` : ""}${url ? `<br><strong>${link(url, "✓ Kontakt nawiązany", COLOR.green)}</strong>` : ""}</td></tr>`;
+}
+
+function tiles(by: Record<Priority, number>): string {
+  const labels: [Priority, string][] = [["goracy", "GORĄCE"], ["cieply", "CIEPŁE"], ["zimny", "ZIMNE"], ["spam", "SPAM"]];
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="table-layout:fixed;margin:0 0 16px"><tr>${labels
+    .map(
+      ([key, label]) =>
+        `<td width="25%" align="center" bgcolor="${COLOR.tint}" style="background-color:${COLOR.tint};border-top:4px solid ${PRIORITY_COLOR[key].bg};border-right:2px solid #ffffff;border-left:2px solid #ffffff;padding:10px 2px;font-family:Arial,Helvetica,sans-serif;color:${COLOR.ink}"><div style="font-size:24px;line-height:1.2;font-weight:700">${by[key]}</div><div style="font-size:12px;line-height:1.5">${label}</div></td>`
+    )
+    .join("")}</tr></table>`;
+}
+
 export function reportHtml(pending: PendingLead[], weekly: WeeklyStats | null): string {
-  const color: Record<string, string> = { goracy: "#C0392B", cieply: "#D97706" };
   const pendingHtml = pending.length
-    ? `<h2 style="font-size:18px;color:#1B3A6B;margin:0 0 8px">Bez potwierdzonego kontaktu (${pending.length})</h2>
-       <p style="margin:0 0 12px;color:#4B5563">GORĄCE i CIEPŁE zgłoszenia z ostatnich 7 dni. Jeśli kontakt już był, kliknij „Kontakt nawiązany” — zgłoszenie zniknie z listy.</p>
-       <table style="border-collapse:collapse;width:100%;font-size:14px">${pending
-         .map((l) => {
-           const url = contactedUrl(l.id);
-           return `<tr style="border-top:1px solid #E5E7EB">
-             <td style="padding:8px 10px 8px 0;vertical-align:top;white-space:nowrap"><b style="color:${color[l.priority] ?? "#374151"}">${PRIORITY_LABEL[l.priority]}</b><br><span style="color:#6B7280;font-size:12px">${escapeHtml(when(l.created_at))}</span></td>
-             <td style="padding:8px 0;vertical-align:top"><b>${escapeHtml(l.name || "(bez imienia)")}</b> · <a href="tel:${escapeHtml(l.phone)}" style="color:#1B3A6B">${escapeHtml(l.phone)}</a>${what(l) ? `<br><span style="color:#4B5563">${escapeHtml(what(l))}</span>` : ""}${url ? `<br><a href="${escapeHtml(url)}" style="color:#15803D;font-weight:700">✓ Kontakt nawiązany</a>` : ""}</td>
-           </tr>`;
-         })
-         .join("")}</table>`
+    ? section(
+        `Bez potwierdzonego kontaktu (${pending.length})`,
+        paragraph(
+          "GORĄCE i CIEPŁE zgłoszenia z ostatnich 7 dni. Jeśli kontakt już był, kliknij „Kontakt nawiązany” — zgłoszenie zniknie z listy.",
+          `font-size:15px;color:${COLOR.muted};`
+        ) + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${pending.map(pendingRow).join("")}</table>`
+      )
     : "";
 
+  const total = weekly ? weekly.byPriority.goracy + weekly.byPriority.cieply + weekly.byPriority.zimny : 0;
   const weeklyHtml = weekly
-    ? (() => {
-        const total = weekly.byPriority.goracy + weekly.byPriority.cieply + weekly.byPriority.zimny;
-        const row = (label: string, value: string) =>
-          `<tr><td style="padding:4px 14px 4px 0;color:#1B3A6B;font-weight:600;white-space:nowrap">${label}</td><td style="padding:4px 0">${escapeHtml(value)}</td></tr>`;
-        return `<h2 style="font-size:18px;color:#1B3A6B;margin:${pending.length ? "28px" : "0"} 0 8px">Podsumowanie ostatnich 7 dni</h2>
-          <table style="border-collapse:collapse;font-size:14px">
-            ${row("Zgłoszenia", `${total} (GORĄCE ${weekly.byPriority.goracy}, CIEPŁE ${weekly.byPriority.cieply}, ZIMNE ${weekly.byPriority.zimny})`)}
-            ${row("SPAM", String(weekly.byPriority.spam))}
-            ${row("Potwierdzony kontakt", `${weekly.contacted} z ${total}`)}
-            ${row("Mediana czasu reakcji", weekly.medianReactionMin === null ? "brak danych (nikt nie kliknął „Kontakt nawiązany”)" : duration(weekly.medianReactionMin))}
-            ${row("Kliknięcia: telefon", String(weekly.clicks.tel))}
-            ${row("Kliknięcia: WhatsApp", String(weekly.clicks.whatsapp))}
-            ${row("Wysłane formularze", String(weekly.clicks.formularz))}
-          </table>${weekly.plansReminder ? plansReminderHtml(weekly.plansReminder) : ""}`;
-      })()
+    ? section(
+        "Podsumowanie ostatnich 7 dni",
+        tiles(weekly.byPriority) +
+          dataTable(
+            [
+              ["Zgłoszenia (bez spamu)", String(total)],
+              ["Potwierdzony kontakt", `${weekly.contacted} z ${total}`],
+              ["Mediana czasu reakcji", weekly.medianReactionMin === null ? NO_REACTION_DATA : duration(weekly.medianReactionMin)],
+              ["Kliknięcia: telefon", String(weekly.clicks.tel)],
+              ["Kliknięcia: WhatsApp", String(weekly.clicks.whatsapp)],
+              ["Wysłane formularze", String(weekly.clicks.formularz)],
+            ].map(([label, value]) => ({ label, valueHtml: escapeHtml(value) }))
+          )
+      ) + (weekly.plansReminder ? plansReminderHtml(weekly.plansReminder) : "")
     : "";
 
-  return `<div style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;color:#111827">
-    ${pendingHtml}${weeklyHtml}
-    <p style="margin:24px 0 0;font-size:11px;color:#9ca3af">Raport automatyczny z ${escapeHtml(COMPANY.website)} (codziennie rano).</p>
-  </div>`;
+  const title = pending.length ? "Zgłoszenia czekają na kontakt" : "Podsumowanie tygodnia";
+  return emailLayout({
+    title,
+    preheader: [
+      pending.length ? `${pending.length} bez potwierdzonego kontaktu` : "",
+      weekly ? `ostatnie 7 dni – zgłoszenia: ${total}, potwierdzony kontakt: ${weekly.contacted}` : "",
+    ]
+      .filter(Boolean)
+      .join(" · "),
+    bodyHtml: heading1(title) + pendingHtml + weeklyHtml,
+    footerHtml: `<div>${escapeHtml(REPORT_NOTE)}</div>`,
+  });
 }

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "crypto";
 import { COMPANY } from "@/lib/constants";
+import { z } from "zod";
 import { getListing } from "@/lib/db";
 import { recordContactEvent } from "@/lib/contact-events";
 import { sendMessage } from "@/lib/telegram";
@@ -11,15 +12,8 @@ import { smsDraft } from "@/lib/leads/sms";
 import { hashIp, signLeadId } from "@/lib/leads/token";
 import { insertLead, recentLeadsFromIp, updateLeadDelivery } from "@/lib/leads/store";
 import { smtpFrom, smtpTransport } from "@/lib/leads/mailer";
-import {
-  CONFIRMATION_SUBJECT,
-  FIELD_LABELS,
-  cardHtml,
-  cardSubject,
-  cardText,
-  confirmationHtml,
-  confirmationText,
-} from "@/lib/leads/emails";
+import { FIELD_LABELS, cardHtml, cardSubject, cardText } from "@/lib/leads/emails";
+import { contactConfirmation } from "@/lib/leads/client-emails";
 
 // Formularze kontaktowe → karta zgłoszenia (docs/SPEC-paszport-dzialki-i-agent-zgloszen.md §1).
 // Kolejność ważności: zgłoszenie nie może zginąć (mail z kartą + ASARI + tabela leads),
@@ -68,6 +62,10 @@ export async function POST(request: NextRequest) {
     if (!payload.imie || !payload.telefon) {
       return NextResponse.json({ error: "Brakuje wymaganych pól." }, { status: 400 });
     }
+
+    // Jeden poprawny adres. Nodemailer rozbija listę „a@x.pl, b@y.pl” na wielu odbiorców, więc bez tego
+    // formularz pozwalałby rozsyłać potwierdzenia obcym. Zły adres zostaje w karcie, ale nic na niego nie idzie.
+    const clientEmail = z.string().email().max(254).safeParse(payload.email).data;
 
     const ip = (request.headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
     const ipHash = ip ? hashIp(ip) : "";
@@ -118,32 +116,31 @@ export async function POST(request: NextRequest) {
         ? Promise.resolve(null)
         : createAsariLead({ name: payload.imie, phone: payload.telefon, email: payload.email }),
       transport
-        ? transport
-            .sendMail({
+        ? // `async`: błąd szablonu też trafia do alertMailFailure, a nie do ogólnego błędu 500.
+          (async () =>
+            transport.sendMail({
               from: smtpFrom("Formularz Marzdom"),
               to: process.env.SMTP_TO || COMPANY.email,
-              replyTo: payload.email || undefined,
+              replyTo: clientEmail,
               subject: cardSubject(card, payload.imie, payload.telefon),
               html: cardHtml(card, payload, sms, contactedUrl),
               text,
-            })
+            }))()
             .then(
               () => { mailSent = true; },
               (error) => alertMailFailure(text, error)
             )
         : Promise.resolve(console.warn("[KONTAKT] SMTP nie skonfigurowany — zgłoszenie tylko w logach i bazie.\n", text)),
       // Stałe potwierdzenie dla klienta (bez AI), tylko gdy podał e-mail.
-      transport && payload.email && card.priority !== "spam"
-        ? transport
-            .sendMail({
+      // `async`: ewentualny błąd szablonu trafia do catch i nie blokuje zgłoszenia.
+      transport && clientEmail && card.priority !== "spam"
+        ? (async () =>
+            transport.sendMail({
               from: smtpFrom(`${COMPANY.name} (${COMPANY.shortName})`),
-              to: payload.email,
+              to: clientEmail,
               replyTo: COMPANY.email,
-              subject: CONFIRMATION_SUBJECT,
-              html: confirmationHtml(payload.imie),
-              text: confirmationText(payload.imie),
-            })
-            .catch((error) => console.warn("[KONTAKT] Potwierdzenie do klienta nie wyszło:", error))
+              ...contactConfirmation(payload, offer),
+            }))().catch((error) => console.warn("[KONTAKT] Potwierdzenie do klienta nie wyszło:", error))
         : Promise.resolve(),
     ]);
 

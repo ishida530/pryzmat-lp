@@ -34,7 +34,7 @@ async function uldk(request: string, id: string, result: string): Promise<string
   return head === "0" ? rows : null; // "-1 brak wyników" → null
 }
 
-const norm = (s: string) =>
+export const norm = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l").replace(/\s+/g, " ").trim();
 
 // "Maruny 123/4", "obręb Maruny, dz. 123/4", "Barczewo 3 321/2", "281401_4.0003.321/2"

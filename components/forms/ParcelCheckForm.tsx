@@ -7,7 +7,7 @@ import { CheckCircle2, ExternalLink, MapPin } from "lucide-react";
 import { parcelFormSchema, type ParcelFormData } from "@/lib/schemas";
 import { COMPANY } from "@/lib/constants";
 import { GMINY, MINI_DISCLAIMER } from "@/lib/geo/plany-ogolne";
-import { fullPassportFor, type MiniResult } from "@/lib/geo/paszport";
+import { parcelMissingNote, parcelNextStep, type MiniResult } from "@/lib/geo/paszport";
 import { trackEvent } from "@/lib/analytics";
 
 const inputClass =
@@ -42,19 +42,6 @@ function Outline({ points }: { points: [number, number][] }) {
   );
 }
 
-function nextStep(plan: string, gmina: string): string {
-  if (fullPassportFor(plan, gmina)) {
-    return "Pełny paszport działki — co wynika z planów gminy, co podnosi wartość i orientacyjny przedział ceny — przygotuje nasz pośrednik po krótkiej rozmowie (ok. 10 minut).";
-  }
-  if (gmina === "inna") {
-    return "Pełne paszporty przygotowujemy dla gmin wokół Olsztyna z listy. Oddzwonimy i powiemy, czy możemy pomóc przy Twojej działce.";
-  }
-  if (plan === "budowa") {
-    return "Pośrednik oddzwoni i podpowie, od czego zacząć: plan miejscowy albo warunki zabudowy, dokumenty i — jeśli trzeba — pomoc przy kredycie.";
-  }
-  return "Pośrednik oddzwoni i powie, czy ta działka jest w sprzedaży i co warto o niej sprawdzić przed zakupem.";
-}
-
 function Result({ result, plan }: { result: MiniResult | null; plan: string }) {
   if (!result) return null;
   const p = result.parcel;
@@ -86,8 +73,7 @@ function Result({ result, plan }: { result: MiniResult | null; plan: string }) {
         </div>
       ) : (
         <p className="text-sm text-gray-600 bg-gray-50 rounded-lg p-4">
-          Nie znaleźliśmy tej działki w rejestrze po podanym opisie. Nic straconego — zgłoszenie mamy,
-          a pośrednik ustali obręb i numer w rozmowie.
+          {parcelMissingNote(result.parcelStatus)}
         </p>
       )}
 
@@ -129,7 +115,7 @@ function Result({ result, plan }: { result: MiniResult | null; plan: string }) {
       <div className="bg-brand-light-blue rounded-xl p-5">
         <p className="font-bold text-brand-navy">Co dalej</p>
         <p className="text-gray-700 text-sm mt-1">
-          {nextStep(plan, result.gmina)} {COMPANY.callbackPromise} Nie chcesz czekać? Zadzwoń:{" "}
+          {parcelNextStep(plan, result.gmina)} {COMPANY.callbackPromise} Nie chcesz czekać? Zadzwoń:{" "}
           <a href={`tel:${COMPANY.phone}`} className="font-semibold text-brand-navy underline">{COMPANY.phoneDisplay}</a>.
         </p>
         <p className="text-gray-600 text-xs mt-3">
