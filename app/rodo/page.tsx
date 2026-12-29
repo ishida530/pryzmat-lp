@@ -111,6 +111,14 @@ const sections = [
           <li>treść wiadomości / opis potrzeby.</li>
         </ul>
         <p className="mt-3">
+          W formularzach dla właścicieli dodatkowo: rodzaj nieruchomości,
+          a w formularzu sprzedaży także miejscowość (opcjonalnie).
+        </p>
+        <p className="mt-3">
+          Zapisujemy też skrót (hash) adresu IP, aby ograniczać nadużycia
+          formularzy.
+        </p>
+        <p className="mt-3">
           W formularzu „Sprawdź swoją działkę” dodatkowo: gminę i oznaczenie
           działki (miejscowość, numer), identyfikator działki z rejestru GUGiK,
           to, co planujesz zrobić z działką, uwagi oraz informację, czy

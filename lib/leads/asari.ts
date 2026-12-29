@@ -38,7 +38,9 @@ export async function createAsariLead(lead: {
     const json = await res.json();
     if (json.success) {
       console.log("[ASARI lead] created customer id:", json.data);
-      return String(json.data);
+      // ASARI zwraca `data: { id }`. Samo ID też przyjmujemy; bez ID — null, a nie tekst „undefined”.
+      const id = json.data?.id ?? json.data;
+      return typeof id === "number" || typeof id === "string" ? String(id) : null;
     }
     console.warn("[ASARI lead] API error:", json.error);
   } catch (err) {

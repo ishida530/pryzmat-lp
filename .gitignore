@@ -28,6 +28,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
+# Vercel CLI (powiązanie z projektem)
+.vercel/
+
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts

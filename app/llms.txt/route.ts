@@ -39,6 +39,7 @@ ${offerLines.length ? offerLines.join("\n") : "- Brak aktywnych ofert w tej chwi
 ## Najważniejsze strony
 - [Wszystkie oferty](${site}/oferty)
 - [Działki pod Olsztynem i FAQ o zabudowie](${site}/dzialki)
+- [Sprzedaż nieruchomości: przebieg, dokumenty, prowizja](${site}/sprzedaj)
 - [Zarządzanie najmem](${site}/zarzadzanie-najmem)
 - [Poradnik](${site}/poradnik)
 - [O nas](${site}/o-nas)

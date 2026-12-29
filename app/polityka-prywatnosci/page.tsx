@@ -53,6 +53,9 @@ export default function PolitykaPrywatnosci() {
           <p className="text-gray-600 leading-relaxed">
             Za pośrednictwem formularzy kontaktowych zbieramy: imię, numer
             telefonu oraz opcjonalnie adres e-mail i treść wiadomości. W
+            formularzach dla właścicieli także rodzaj nieruchomości, a przy
+            sprzedaży miejscowość (opcjonalnie). Zapisujemy też skrót (hash)
+            adresu IP, aby ograniczać nadużycia formularzy. W
             formularzu „Sprawdź swoją działkę” dodatkowo: gminę i oznaczenie
             działki, identyfikator działki z rejestru GUGiK, to, co planujesz
             zrobić z działką, uwagi oraz informację o zgodzie marketingowej.

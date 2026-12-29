@@ -1,13 +1,15 @@
 import { z } from "zod";
 
-const phoneRegex = /^[+\d][\d\s()\-]{7,}$/;
+// Wspólna walidacja telefonu: spacje z wklejenia, „(89) 523 11 22” i „503.397.360” są w porządku,
+// liczy się co najmniej 9 cyfr.
+const phoneSchema = z
+  .string()
+  .trim()
+  .refine((v) => /^[+\d(][\d\s().\-]*$/.test(v) && v.replace(/\D/g, "").length >= 9, "Podaj poprawny numer telefonu");
 
 export const leadFormSchema = z.object({
   imie: z.string().min(2, "Podaj imię (min. 2 znaki)"),
-  telefon: z
-    .string()
-    .min(9, "Podaj poprawny numer telefonu")
-    .regex(phoneRegex, "Podaj poprawny numer telefonu"),
+  telefon: phoneSchema,
   rodzajNieruchomosci: z.enum(["mieszkanie", "dom", "dzialka", "inne"], {
     errorMap: () => ({ message: "Wybierz rodzaj nieruchomości" }),
   }),
@@ -21,10 +23,7 @@ export type LeadFormData = z.infer<typeof leadFormSchema>;
 
 export const contactFormSchema = z.object({
   imie: z.string().min(2, "Podaj imię (min. 2 znaki)"),
-  telefon: z
-    .string()
-    .min(9, "Podaj poprawny numer telefonu")
-    .regex(phoneRegex, "Podaj poprawny numer telefonu"),
+  telefon: phoneSchema,
   email: z
     .string()
     .email("Podaj poprawny adres e-mail")
@@ -39,6 +38,19 @@ export const contactFormSchema = z.object({
 
 export type ContactFormData = z.infer<typeof contactFormSchema>;
 
+// Zgłoszenie sprzedaży (/sprzedaj). Cel „sprzedaz” dokłada formularz.
+export const sellFormSchema = z.object({
+  rodzajNieruchomosci: z.enum(["mieszkanie", "dom", "dzialka", "inne"], {
+    errorMap: () => ({ message: "Wybierz, co chcesz sprzedać" }),
+  }),
+  miejscowosc: z.string().trim().max(100, "Maksymalnie 100 znaków").optional(),
+  imie: z.string().trim().min(2, "Podaj imię (min. 2 znaki)"),
+  telefon: phoneSchema,
+  website: z.string().optional(), // honeypot
+});
+
+export type SellFormData = z.infer<typeof sellFormSchema>;
+
 // Paszport działki (/dzialki/sprawdz) — SPEC §2.4. Wspólny dla formularza i /api/dzialka.
 export const parcelFormSchema = z.object({
   gmina: z.enum(["Barczewo", "Purda", "Dywity", "Jonkowo", "Gietrzwałd", "Stawiguda", "Olsztyn", "Jeziorany", "inna"], {
@@ -52,10 +64,7 @@ export const parcelFormSchema = z.object({
   plan: z.enum(["sprzedaz", "wartosc", "budowa", "kupno"], {
     errorMap: () => ({ message: "Wybierz, co planujesz" }),
   }),
-  telefon: z
-    .string()
-    .min(9, "Podaj poprawny numer telefonu")
-    .regex(phoneRegex, "Podaj poprawny numer telefonu"),
+  telefon: phoneSchema,
   imie: z.string().trim().max(60).optional().or(z.literal("")),
   email: z.string().email("Podaj poprawny adres e-mail").optional().or(z.literal("")),
   uwagi: z.string().max(500, "Maksymalnie 500 znaków").optional().or(z.literal("")),

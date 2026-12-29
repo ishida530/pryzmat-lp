@@ -72,6 +72,7 @@ module.exports = {
       "/": 1.0,
       "/oferty": 0.9,
       "/dzialki": 0.9,
+      "/sprzedaj": 0.9,
       "/zarzadzanie-najmem": 0.9,
       "/kontakt": 0.8,
       "/o-nas": 0.7,

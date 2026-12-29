@@ -5,6 +5,7 @@ import { COMPANY } from "@/lib/constants";
 const navLinks = [
   { href: "/oferty", label: "Oferty" },
   { href: "/dzialki", label: "Działki" },
+  { href: "/sprzedaj", label: "Sprzedaj z nami" },
   { href: "/zarzadzanie-najmem", label: "Zarządzanie najmem" },
   { href: "/poradnik", label: "Poradnik" },
   { href: "/o-nas", label: "O nas" },

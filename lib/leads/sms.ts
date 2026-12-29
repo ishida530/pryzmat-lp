@@ -62,7 +62,11 @@ export function smsDraft(card: LeadCard, now = new Date()): string {
   }
   if (card.intent === "sprzedaz") {
     const what = card.propertyType === "działka" || card.propertyType === null ? "działki" : "nieruchomości";
-    return `Dzień dobry, tu ${sig}. Dziękujemy za zgłoszenie ${what} do sprzedaży. Czy możemy zadzwonić ${s1} albo ${s2}? W 10 minut powiemy, co wynika z planów gminy i jak wygląda rynek.`;
+    // Plany gminy obchodzą właściciela działki, nie mieszkania.
+    const topic = what === "działki"
+      ? "W 10 minut powiemy, co wynika z planów gminy i jak wygląda rynek."
+      : "W 10 minut omówimy dokumenty i kolejne kroki.";
+    return `Dzień dobry, tu ${sig}. Dziękujemy za zgłoszenie ${what} do sprzedaży. Czy możemy zadzwonić ${s1} albo ${s2}? ${topic}`;
   }
   if (card.offer) {
     const available = card.offer.status === "Active" ? "Oferta jest aktualna. " : "";

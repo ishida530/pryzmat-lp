@@ -10,7 +10,7 @@ import { PhonePanel } from "./PhonePanel";
 const navLinks = [
   { href: "/oferty", label: "Oferty" },
   { href: "/dzialki", label: "Działki" },
-  { href: "/#uslugi", label: "Usługi" },
+  { href: "/sprzedaj", label: "Sprzedaj" },
   { href: "/zarzadzanie-najmem", label: "Zarządzanie najmem" },
   { href: "/poradnik", label: "Poradnik" },
   { href: "/o-nas", label: "O nas" },

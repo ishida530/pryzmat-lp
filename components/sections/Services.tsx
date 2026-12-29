@@ -26,7 +26,8 @@ const services: Service[] = [
     title: "Sprzedaż nieruchomości",
     description:
       "Kompleksowa obsługa: od ustalenia ceny ofertowej, przez marketing i prezentacje, aż do transakcji u notariusza.",
-    href: "/oferty",
+    href: "/sprzedaj",
+    cta: "Zobacz, jak wygląda sprzedaż →",
   },
   {
     Icon: KeyRound,

@@ -27,6 +27,7 @@ export const FIELD_LABELS: Record<string, string> = {
   szukasz: "Czego szuka",
   cel: "Cel",
   rodzajNieruchomosci: "Rodzaj nieruchomości",
+  miejscowosc: "Miejscowość",
   wiadomosc: "Wiadomość",
   source: "Źródło formularza",
   ofertaId: "ID oferty",
