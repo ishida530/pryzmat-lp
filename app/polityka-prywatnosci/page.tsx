@@ -64,7 +64,7 @@ export default function PolitykaPrywatnosci() {
             przycisku WhatsApp zapisujemy też ogólne źródło wejścia na stronę,
             np. „Facebook”, „Google”, „ulotka” albo „nieustalone”. Ustalamy je z
             adresu, pod którym strona została otwarta, i z nazwy strony
-            odsyłającej. Pełnych adresów nie zapisujemy. Do wysłania
+            odsyłającej; do bazy trafia tylko nazwa źródła. Do wysłania
             formularza lub kliknięcia ta informacja jest tylko w pamięci
             otwartej strony: nie używamy do tego plików cookies ani pamięci
             przeglądarki i nie tworzymy Twojego profilu. Zapis kliknięcia nie
@@ -150,7 +150,8 @@ export default function PolitykaPrywatnosci() {
           </p>
           <p className="text-gray-600 leading-relaxed mt-4">
             Statystyka odwiedzin: korzystamy z Vercel Web Analytics, żeby wiedzieć,
-            ile osób odwiedza stronę i które podstrony są przydatne. To anonimowa
+            ile osób odwiedza stronę, które podstrony są przydatne i jak często używane są
+            np. przyciski telefonu, formularza i udostępniania oferty. To anonimowa
             statystyka zbiorcza — nie używa plików cookies, nie śledzi Cię między
             stronami i nie pozwala nam ustalić, kim jesteś. Nie zapisujemy w niej
             danych z formularzy (imienia, telefonu, e-maila ani treści wiadomości).

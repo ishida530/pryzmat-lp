@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -212,9 +213,9 @@ export function Contact() {
 
                 <p className="text-gray-400 text-xs text-center">
                   * Pola wymagane. Dane są przetwarzane zgodnie z{" "}
-                  <a href="/rodo" className="underline hover:text-gray-600">
+                  <Link href="/rodo" className="underline hover:text-gray-600">
                     klauzulą informacyjną RODO
-                  </a>
+                  </Link>
                   .
                 </p>
               </form>

@@ -308,7 +308,7 @@ export function Hero() {
                     <p className="text-center text-gray-400 text-[11px] mt-4 leading-relaxed">
                       {COMPANY.callbackPromise} Bez zobowiązań.<br />
                       Administratorem danych jest {COMPANY.legal.fullName}.{" "}
-                      <a href="/rodo" className="underline hover:text-gray-600">Klauzula RODO</a>
+                      <Link href="/rodo" className="underline hover:text-gray-600">Klauzula RODO</Link>
                     </p>
                   </>
                 )}

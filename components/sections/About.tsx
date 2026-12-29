@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import Image from "next/image";
 import { COMPANY } from "@/lib/constants";
 import { useInView } from "@/hooks/useInView";
@@ -112,13 +113,13 @@ export function About() {
               ))}
             </div>
 
-            <a
+            <Link
               href="/o-nas"
               className={`inline-flex items-center text-brand-blue font-semibold text-sm hover:text-brand-navy transition-colors ${inView ? "animate-fade-up" : "opacity-0"}`}
               style={inView ? { animationDelay: "640ms" } : undefined}
             >
               Poznaj nasz zespół →
-            </a>
+            </Link>
           </div>
 
         </div>

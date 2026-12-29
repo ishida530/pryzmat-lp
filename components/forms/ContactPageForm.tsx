@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -226,7 +227,7 @@ export function ContactPageForm() {
 
             <p className="text-gray-400 text-xs text-center">
               Dane są przetwarzane zgodnie z{" "}
-              <a href="/rodo" className="underline hover:text-gray-600">klauzulą informacyjną RODO</a>.
+              <Link href="/rodo" className="underline hover:text-gray-600">klauzulą informacyjną RODO</Link>.
             </p>
           </form>
         )}

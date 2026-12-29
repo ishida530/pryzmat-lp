@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { createMetadata } from "@/lib/seo";
 import { COMPANY } from "@/lib/constants";
@@ -323,12 +324,12 @@ export default function RodoPage() {
             <p className="text-sm text-gray-600">
               Szczegółowe informacje o plikach cookies i zasadach korzystania ze
               strony znajdziesz w naszej{" "}
-              <a
+              <Link
                 href="/polityka-prywatnosci"
                 className="text-brand-blue font-semibold hover:underline"
               >
                 Polityce prywatności
-              </a>
+              </Link>
               .
             </p>
           </div>

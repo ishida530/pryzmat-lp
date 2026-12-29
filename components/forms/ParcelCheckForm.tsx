@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -257,7 +258,7 @@ export function ParcelCheckForm() {
           <input type="checkbox" {...register("zgoda")} className="mt-1 accent-brand-blue" />
           <span>
             Zgadzam się na kontakt telefoniczny i SMS w sprawie tego zgłoszenia. Administratorem danych jest {COMPANY.legal.fullName}.
-            Szczegóły w <a href="/rodo" className="underline hover:text-gray-800">klauzuli RODO</a>. *
+            Szczegóły w <Link href="/rodo" className="underline hover:text-gray-800">klauzuli RODO</Link>. *
           </span>
         </label>
         {err(errors.zgoda?.message)}

@@ -52,7 +52,7 @@ function outcomePage(title: string, current: Outcome | null) {
     title,
     text(intro) +
       (current === "umowa"
-        ? text("To zgłoszenie nie usunie się samo po 12 miesiącach. Zmiana lub cofnięcie wyniku przywraca automatyczne usuwanie.")
+        ? text("To zgłoszenie nie usunie się samo po 12 miesiącach. Zmiana lub cofnięcie wyniku przywraca automatyczne usuwanie, a jeśli 12 miesięcy już minęło, dane znikną przy najbliższym nocnym sprzątaniu.")
         : "") +
       OUTCOMES.map((o) =>
         o === current

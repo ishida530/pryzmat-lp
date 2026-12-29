@@ -27,3 +27,5 @@ export function officeMode(): boolean {
   return office;
 }
 officeMode();
+// Zakładka kliknięta, gdy /oferty jest już otwarte, zmienia tylko #… bez przeładowania strony.
+if (typeof window !== "undefined") window.addEventListener("hashchange", officeMode);

@@ -497,7 +497,7 @@ Potem za każdym razem:
 3. Wybierz **„Biuro: kopiuj wpis do grupy FB”** albo **„Biuro: kopiuj wpis na profil FB”**.
 4. Na Facebooku zacznij nowy post i wklej. Wklei się tytuł, miejscowość, cena i dobry link. Dopisz od siebie jedno lub dwa zdania.
 
-Nie widzisz przycisków „Biuro: …”? Strona została otwarta nie z zakładki albo odświeżona. Otwórz zakładkę jeszcze raz.
+Nie widzisz przycisków „Biuro: …”? Strona została otwarta nie z zakładki, odświeżona albo oferta otwarta w nowej karcie. Otwórz zakładkę jeszcze raz.
 
 **Bez zakładki** też się da. Wzór linku do oferty w grupie:
 `https://www.marzdom.pl/oferty/ADRES-OFERTY?utm_source=facebook&utm_medium=grupa`

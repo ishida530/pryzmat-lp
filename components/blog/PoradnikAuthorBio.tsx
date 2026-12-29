@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { COMPANY } from "@/lib/constants";
 
 // Wzorowane na code94's <BlogAuthorBio>, ale bez zdjęcia osobistego (brak takiego zasobu w tym
@@ -10,9 +11,9 @@ export function PoradnikAuthorBio() {
       <p className="text-sm text-gray-600 leading-relaxed mb-2">
         Działamy lokalnie na terenie {COMPANY.areaServed.join(", ")} od {COMPANY.foundingYear} roku.
       </p>
-      <a href="/zespol" className="text-brand-blue font-semibold text-sm hover:underline">
+      <Link href="/zespol" className="text-brand-blue font-semibold text-sm hover:underline">
         Poznaj nasz zespół →
-      </a>
+      </Link>
     </div>
   );
 }

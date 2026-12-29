@@ -30,6 +30,7 @@ Link „Kontakt nawiązany” po zapisaniu kontaktu pokazuje: Spotkanie, Umowa, 
 - `wa.me/?text=` (udostępnienie) nie liczy się jako kontakt z biurem; `wa.me/<numer>` tak.
 
 ## Ograniczenia
+- Pełne przeładowanie gubi źródło, więc linki wewnętrzne muszą być przez `next/link`, nie zwykłe `<a href="/…">`.
 - Telefon z menu systemowego nie mówi stronie, którą aplikację wybrał klient.
 - Wejście z wizytówki Google bez końcówki wygląda jak zwykła wyszukiwarka.
 - Aplikacje często nie przekazują domeny odsyłającej, stąd „Nieustalone”.
@@ -41,7 +42,8 @@ Link „Kontakt nawiązany” po zapisaniu kontaktu pokazuje: Spotkanie, Umowa, 
 
 Na podglądzie Vercela sprawdzić ręcznie:
 1. Oferta na iPhonie i Androidzie: „Udostępnij ofertę” → WhatsApp i Messenger, czy link ma podgląd ze zdjęciem.
-2. To samo w przeglądarce wbudowanej w aplikację Facebooka.
-3. Jedno zgłoszenie testowe z `?utm_source=facebook&utm_medium=grupa`: karta z „Skąd trafił: Facebook – grupa”, mail do klienta bez źródła. Podgląd może korzystać z produkcyjnej bazy, poczty i ASARI, więc wpisać „TEST” i potem usunąć.
-4. Link z karty: kontakt → Spotkanie → Umowa (potwierdzenie) → Cofnij. Link w mailu prowadzi na produkcję, więc na podglądzie podmienić domenę w adresie.
-5. `/api/cron/zgloszenia?podglad=1&tydzien=1` (nagłówek z CRON_SECRET): sekcja źródeł, bez wysyłki.
+2. Udostępnić przez „Facebook” (widoczność „Tylko ja”), kliknąć wpis i sprawdzić, czy w adresie zostało `utm_…`. `og:url` jest bez utm; gdyby Facebook podstawiał adres kanoniczny, wejścia pokażą się jako „Facebook (inne)”.
+3. To samo w przeglądarce wbudowanej w aplikację Facebooka.
+4. Jedno zgłoszenie testowe z `?utm_source=facebook&utm_medium=grupa`: karta z „Skąd trafił: Facebook – grupa”, mail do klienta bez źródła. Podgląd może korzystać z produkcyjnej bazy, poczty i ASARI, więc wpisać „TEST” i potem usunąć.
+5. Link z karty: kontakt → Spotkanie → Umowa (potwierdzenie) → Cofnij. Link w mailu prowadzi na produkcję, więc na podglądzie podmienić domenę w adresie.
+6. `/api/cron/zgloszenia?podglad=1&tydzien=1` (nagłówek z CRON_SECRET): sekcja źródeł, bez wysyłki.
