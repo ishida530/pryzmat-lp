@@ -7,7 +7,8 @@ import { createMetadata } from "@/lib/seo";
 import { getAllListings } from "@/lib/db";
 import { COMPANY } from "@/lib/constants";
 
-export const revalidate = 1800;
+// 6 h = LISTINGS_REVALIDATE (lib/db.ts); nowe oferty pojawiają się od razu po /api/sync (revalidateTag "listings").
+export const revalidate = 21600;
 
 export const metadata: Metadata = createMetadata(
   "Działki pod Olsztynem — Barczewo i okolice",

@@ -3,20 +3,68 @@ import type { Metadata } from "next";
 import { createMetadata } from "@/lib/seo";
 import { OffersClient } from "@/components/sections/OffersClient";
 import { OffersSkeleton } from "@/components/sections/OffersSkeleton";
-import { getAllListings } from "@/lib/db";
+import { getAllListings, type Listing } from "@/lib/db";
+import { COMPANY } from "@/lib/constants";
+import { offersSummaryLabel } from "@/lib/offer-seo";
 
-export const revalidate = 1800;
+// 6 h = LISTINGS_REVALIDATE (lib/db.ts); nowe oferty pojawiają się od razu po /api/sync (revalidateTag "listings").
+export const revalidate = 21600;
 
-export const metadata: Metadata = createMetadata(
-  "Oferty nieruchomości Barczewo i Olsztyn",
-  "Aktualne oferty sprzedaży i wynajmu nieruchomości w Barczewie, Olsztynie i powiecie olsztyńskim. Mieszkania, domy, działki.",
-  "/oferty"
-);
+const TITLE = "Oferty nieruchomości Barczewo i Olsztyn";
+const FALLBACK_DESCRIPTION =
+  "Aktualne oferty sprzedaży i wynajmu nieruchomości w Barczewie, Olsztynie i powiecie olsztyńskim. Mieszkania, domy, działki.";
+
+const isCurrent = (o: Listing) => o.status === "Active" || o.status === "Pending";
+
+// Opis z aktualnej liczby i typów ofert (G1), np. „Aktualnie 8 działek i 1 dom: …”. Odświeżany razem
+// z ofertami (tag "listings"). Gdy baza nie odpowiada — dotychczasowy opis ogólny.
+export async function generateMetadata(): Promise<Metadata> {
+  const current = await getAllListings()
+    .then((all) => all.filter(isCurrent))
+    .catch(() => []);
+  if (current.length === 0) return createMetadata(TITLE, FALLBACK_DESCRIPTION, "/oferty");
+  const purposes = new Set(current.map((o) => o.purpose));
+  const what =
+    purposes.size > 1 ? "na sprzedaż i wynajem" : purposes.has("wynajem") ? "na wynajem" : "na sprzedaż";
+  const description =
+    `Aktualnie ${offersSummaryLabel(current)} ${what} w Barczewie, Olsztynie i okolicach. ` +
+    `Zdjęcia, ceny i lokalizacje. Biuro nieruchomości PRYZMAT, Barczewo.`;
+  return createMetadata(TITLE, description, "/oferty");
+}
+
+// JSON-LD ItemList aktualnych ofert (G1) — kolejność jak w bazie (najnowsze pierwsze).
+function itemListSchema(offers: Listing[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Aktualne oferty nieruchomości",
+    numberOfItems: offers.length,
+    itemListElement: offers.map((o, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      url: `${COMPANY.website}/oferty/${o.slug}`,
+      name: o.title,
+    })),
+  };
+}
 
 async function OffersServerList() {
   try {
     const offers = await getAllListings();
-    return <OffersClient offers={offers} />;
+    const current = offers.filter(isCurrent);
+    return (
+      <>
+        {current.length > 0 && (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify(itemListSchema(current)).replace(/</g, "\\u003c"),
+            }}
+          />
+        )}
+        <OffersClient offers={offers} />
+      </>
+    );
   } catch (error) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">

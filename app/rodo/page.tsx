@@ -128,7 +128,7 @@ const sections = [
             powierzenia:
             <ul className="list-[circle] list-inside ml-5 mt-1 space-y-1">
               <li>ASARI CRM — system do obsługi klientów biura (zgłoszenie trafia tam jako kontakt),</li>
-              <li>Vercel — hosting strony i formularzy,</li>
+              <li>Vercel — hosting strony i formularzy oraz anonimowa statystyka odwiedzin (Vercel Web Analytics: bez plików cookies, bez identyfikacji osób),</li>
               <li>Neon — baza danych, w której zapisujemy zgłoszenia,</li>
               <li>OVH — poczta e-mail, którą wysyłamy zgłoszenia do biura i potwierdzenia;</li>
             </ul>

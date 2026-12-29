@@ -1,12 +1,11 @@
 import { getAllListings } from "@/lib/db";
 import { COMPANY, SERVICES } from "@/lib/constants";
+import { offerMetaDescription } from "@/lib/offer-seo";
 
 // /llms.txt — zwięzły opis biura dla asystentów AI (ChatGPT, Perplexity, Claude itd.), format llmstxt.org.
 // Generowany z COMPANY/SERVICES i bazy ofert, więc się nie zdezaktualizuje. Odświeżany jak oferty.
-export const revalidate = 1800;
-
-const formatPrice = (value: number) =>
-  value > 0 ? `${value.toLocaleString("pl-PL")} zł` : "cena do negocjacji";
+// 6 h = LISTINGS_REVALIDATE (lib/db.ts); nowe oferty pojawiają się od razu po /api/sync (revalidateTag "listings").
+export const revalidate = 21600;
 
 export async function GET() {
   const site = COMPANY.website;
@@ -14,11 +13,10 @@ export async function GET() {
     .then((all) => all.filter((o) => o.status === "Active" || o.status === "Pending"))
     .catch(() => []);
 
+  // Ten sam opis co meta description oferty (T5): typ, miejscowość, metraż budynku i działki osobno,
+  // cena — bez stopki z danymi biura (są wyżej, w sekcji Kontakt).
   const offerLines = offers.map(
-    (o) =>
-      `- [${o.title}](${site}/oferty/${o.slug}): ${o.type}, ${o.location}, ${o.area} ${o.unit}, ` +
-      `${o.purpose === "sprzedaz" ? "sprzedaż" : "wynajem"}, ${formatPrice(o.price)}` +
-      (o.status === "Pending" ? " (zarezerwowana)" : "")
+    (o) => `- [${o.title}](${site}/oferty/${o.slug}): ${offerMetaDescription(o, { closing: false })}`
   );
 
   const text = `# ${COMPANY.name} (${COMPANY.shortName})

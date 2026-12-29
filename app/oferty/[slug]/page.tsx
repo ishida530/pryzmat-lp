@@ -16,14 +16,17 @@ import {
   Layers,
 } from "lucide-react";
 import { COMPANY } from "@/lib/constants";
-import { getAllListings, getListingBySlug, getSimilarListings } from "@/lib/db";
-import type { Offer } from "@/components/sections/OffersClient";
+import { getAllListings, getListingBySlug, getSimilarListings, type Listing } from "@/lib/db";
+import { asariImageUrl } from "@/lib/asari";
+import { offerAreas, offerMetaDescription } from "@/lib/offer-seo";
+import { getAllPosts } from "@/lib/blog";
 import { ImageGallery } from "@/components/sections/ImageGallery";
 import { ListingMap } from "@/components/sections/ListingMap";
 import { AgentCard } from "@/components/sections/AgentCard";
 
-// ISR: strona z cache, odświeżana co 30 min i od razu po /api/sync (revalidateTag "listings").
-export const revalidate = 1800;
+// ISR: strona z cache, odświeżana od razu po /api/sync (revalidateTag "listings"), awaryjnie co 6 h
+// (= LISTINGS_REVALIDATE w lib/db.ts).
+export const revalidate = 21600;
 
 // Aktualne oferty generowane przy buildzie; nowe (dynamicParams) renderują się przy pierwszym wejściu.
 export async function generateStaticParams() {
@@ -47,15 +50,11 @@ export async function generateMetadata({ params }: OfferDetailPageProps): Promis
   if (!offer) notFound();
   // Stary adres z samym numerem (/oferty/{id}) → 308 na adres ze slugiem (raport SEO T13).
   if (offer.slug && params.slug !== offer.slug) permanentRedirect(`/oferty/${offer.slug}`);
-  const priceLabel =
-    offer.price > 0
-      ? offer.purpose === "sprzedaz"
-        ? `Cena: ${offer.price.toLocaleString("pl-PL")} zł.`
-        : `Czynsz: ${offer.price.toLocaleString("pl-PL")} zł/mies.`
-      : "Cena do negocjacji.";
   const metadata = createMetadata(
     offer.title,
-    `${offer.title} — ${offer.area} m² w ${offer.location}. ${priceLabel}`,
+    // Unikalny opis 140–155 znaków: typ, miejscowość, metraż budynku/działki, cena, cecha (T5).
+    // Liczony przy odczycie, więc obejmuje też stare rekordy. Ten sam tekst trafia do og:description.
+    offerMetaDescription(offer),
     // Kanoniczny adres ze sluga oferty — stare linki z samym numerem ASARI nie dublują treści.
     `/oferty/${offer.slug}`,
     offer.imageUrl
@@ -81,8 +80,48 @@ const AVAILABILITY: Record<string, string> = {
   Cancelled: "https://schema.org/Discontinued",
 };
 
-function listingSchema(offer: Offer) {
+// Typ schema.org dla przedmiotu oferty. Accommodation (Apartment/House/Room) ma floorSize i numberOfRooms;
+// działka, lokal i magazyn to ogólne Place z powierzchnią w additionalProperty.
+const ITEM_TYPE: Record<string, string> = {
+  Mieszkanie: "Apartment",
+  Dom: "House",
+  Pokój: "Room",
+};
+
+// Okruszek z typem: działki mają własną stronę /dzialki, reszta wraca do /oferty (T9).
+const TYPE_CRUMB: Record<string, { name: string; href: string }> = {
+  Działka: { name: "Działki", href: "/dzialki" },
+};
+
+// unitCode MTK = metr kwadratowy (UN/CEFACT).
+const AREA_UNIT = { unitCode: "MTK", unitText: "m²" };
+const areaValue = (m2: number) => ({ "@type": "QuantitativeValue", value: m2, ...AREA_UNIT });
+const areaProperty = (name: string, m2: number) => ({ "@type": "PropertyValue", name, value: m2, ...AREA_UNIT });
+
+function listingSchema(offer: Listing) {
   const url = `${COMPANY.website}/oferty/${offer.slug}`;
+  const { building, lot } = offerAreas(offer);
+  const itemType = ITEM_TYPE[offer.type] ?? "Place";
+  const isAccommodation = itemType !== "Place";
+  // Do 10 zdjęć (G2); pierwsze = imageUrl z bazy.
+  const images = offer.allPhotoIds.length
+    ? offer.allPhotoIds.slice(0, 10).map(asariImageUrl)
+    : offer.imageUrl
+    ? [offer.imageUrl]
+    : [];
+  const additionalProperty = [
+    ...(lot ? [areaProperty("Powierzchnia działki", lot)] : []),
+    ...(building && !isAccommodation
+      ? [areaProperty("Powierzchnia", building)]
+      : []),
+  ];
+  const typeCrumb = TYPE_CRUMB[offer.type];
+  const crumbs = [
+    { name: "Strona główna", item: COMPANY.website },
+    { name: "Oferty", item: `${COMPANY.website}/oferty` },
+    ...(typeCrumb ? [{ name: typeCrumb.name, item: `${COMPANY.website}${typeCrumb.href}` }] : []),
+    { name: offer.title, item: url },
+  ];
   return [
     {
       "@context": "https://schema.org",
@@ -90,9 +129,11 @@ function listingSchema(offer: Offer) {
       name: offer.title,
       description: offer.description?.slice(0, 500),
       url,
-      ...(offer.imageUrl && { image: [offer.imageUrl] }),
+      ...(images.length && { image: images }),
+      // Tylko prawdziwa data: pierwsze pojawienie się oferty w bazie (first_seen_at). Starsze oferty jej nie mają.
+      ...(offer.firstSeenAt && { datePosted: offer.firstSeenAt }),
       contentLocation: {
-        "@type": "Place",
+        "@type": itemType,
         address: {
           "@type": "PostalAddress",
           addressLocality: offer.location,
@@ -103,6 +144,9 @@ function listingSchema(offer: Offer) {
           offer.geoLng && {
             geo: { "@type": "GeoCoordinates", latitude: offer.geoLat, longitude: offer.geoLng },
           }),
+        ...(isAccommodation && building && { floorSize: areaValue(building) }),
+        ...(isAccommodation && offer.rooms && { numberOfRooms: offer.rooms }),
+        ...(additionalProperty.length && { additionalProperty }),
       },
       offers: {
         "@type": "Offer",
@@ -113,8 +157,10 @@ function listingSchema(offer: Offer) {
             : "https://purl.org/goodrelations/v1#LeaseOut",
         ...(offer.price > 0 && { price: offer.price, priceCurrency: "PLN" }),
         availability: AVAILABILITY[offer.status] ?? AVAILABILITY.Active,
+        // Odwołanie do biura z JSON-LD strony głównej (app/page.tsx, @id #biuro) — jeden podmiot w grafie.
         seller: {
           "@type": "RealEstateAgent",
+          "@id": `${COMPANY.website}/#biuro`,
           name: COMPANY.name,
           url: COMPANY.website,
           telephone: COMPANY.phone,
@@ -124,17 +170,61 @@ function listingSchema(offer: Offer) {
     {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Strona główna", item: COMPANY.website },
-        { "@type": "ListItem", position: 2, name: "Oferty", item: `${COMPANY.website}/oferty` },
-        { "@type": "ListItem", position: 3, name: offer.title, item: url },
-      ],
+      itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, ...c })),
     },
   ];
 }
 
-async function ListingDetailContent({ offer }: { offer: Offer }) {
+// Linki „Przed zakupem sprawdź” na ofertach działek (T9). Artykuły z poradnika o działkach — jeśli
+// pliki MDX są niedostępne w funkcji (ISR), zostaje link do całego poradnika.
+function plotChecklistArticles(): { href: string; title: string }[] {
+  try {
+    return getAllPosts()
+      .filter((p) => p.frontmatter.pillar === "dzialki")
+      .slice(0, 2)
+      .map((p) => ({ href: `/poradnik/${p.frontmatter.slug}`, title: p.frontmatter.title }));
+  } catch {
+    return [];
+  }
+}
+
+function PlotChecklist() {
+  const articles = plotChecklistArticles();
+  const links = [
+    {
+      href: "/dzialki/sprawdz",
+      title: "Sprawdź działkę po numerze",
+      text: "Zarys i powierzchnia z rejestru GUGiK oraz status planu gminy.",
+    },
+    {
+      href: "/dzialki",
+      title: "Działki pod Olsztynem — co sprawdzić",
+      text: "Warunki zabudowy, dojazd i media przed zakupem.",
+    },
+    ...(articles.length
+      ? articles.map((a) => ({ href: a.href, title: a.title, text: "Artykuł w poradniku." }))
+      : [{ href: "/poradnik", title: "Poradnik", text: "Artykuły o zakupie i sprzedaży nieruchomości." }]),
+  ];
+  return (
+    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8 mb-8">
+      <h2 className="text-xl font-bold text-brand-navy mb-4">Przed zakupem sprawdź</h2>
+      <ul className="space-y-3">
+        {links.map((l) => (
+          <li key={l.href}>
+            <Link href={l.href} className="font-semibold text-brand-blue hover:underline">
+              {l.title}
+            </Link>
+            <p className="text-sm text-gray-600">{l.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+async function ListingDetailContent({ offer }: { offer: Listing }) {
   const similarOffers = await getSimilarListings(offer, 3);
+  const typeCrumb = TYPE_CRUMB[offer.type];
 
   return (
     <>
@@ -145,7 +235,15 @@ async function ListingDetailContent({ offer }: { offer: Offer }) {
             <Link href="/oferty" className="text-brand-blue hover:underline">
               Oferty
             </Link>
-            <span className="text-gray-400">/</span>
+            <span className="text-gray-500" aria-hidden="true">/</span>
+            {typeCrumb && (
+              <>
+                <Link href={typeCrumb.href} className="text-brand-blue hover:underline">
+                  {typeCrumb.name}
+                </Link>
+                <span className="text-gray-500" aria-hidden="true">/</span>
+              </>
+            )}
             <span className="text-gray-600 truncate">{offer.title}</span>
           </div>
         </div>
@@ -334,6 +432,8 @@ async function ListingDetailContent({ offer }: { offer: Offer }) {
             {offer.geoLat && offer.geoLng && (
               <ListingMap lat={offer.geoLat} lng={offer.geoLng} title={offer.title} />
             )}
+
+            {offer.type === "Działka" && <PlotChecklist />}
 
             {/* Nested listings (investments) */}
             {offer.nestedListings && offer.nestedListings.length > 0 && (

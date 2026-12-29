@@ -2,6 +2,14 @@ import { unstable_cache } from "next/cache";
 import { sql, sqlCached } from "./neon";
 import type { Offer } from "@/components/sections/OffersClient";
 import { cleanListingText, replaceOldDomains } from "./listing-text";
+import { normalizeOfferTitle, toW3CDate } from "./offer-seo";
+
+// Czas życia cache ofert (s). Świeżość zapewnia revalidateTag("listings") z /api/sync — ten TTL
+// to tylko siatka bezpieczeństwa, gdyby sync nie odświeżył cache. Synchronizacja jest raz na dobę
+// (vercel.json, 4:00), więc 30 min oznaczało ~48 zbędnych odczytów Neona na dobę na stronę;
+// 6 h to 4 odczyty i wciąż ten sam dzień, gdyby revalidateTag zawiódł (raport SEO T17).
+// Ta sama wartość musi być w `export const revalidate` stron ofert (Next nie przyjmuje tam importu).
+export const LISTINGS_REVALIDATE = 21600;
 
 // ─── Typ wiersza z bazy ──────────────────────────────────────────────────────
 // Kolumny `numeric` przychodzą z Neona jako string — stąd Number() w toOffer.
@@ -32,9 +40,22 @@ interface DbListing {
   features: string[];
   agent: Offer["agent"] | null;
   nested_listings: Offer["nestedListings"] | null;
+  // Format z ASARI (zwykle „RRRR-MM-DD gg:mm:ss”) — data ostatniej zmiany oferty w CRM.
+  asari_last_updated: string | null;
+  // Pierwsze pojawienie się oferty w bazie; NULL dla ofert sprzed dodania kolumny (db/schema.sql).
+  // Po unstable_cache Date przychodzi jako string (JSON), stąd unknown.
+  first_seen_at: unknown;
 }
 
-function toOffer(row: DbListing): Offer {
+/** Oferta z bazy + daty do SEO (mapa ofert, JSON-LD). Daty tylko prawdziwe, bez czasu builda. */
+export type Listing = Offer & {
+  /** RRRR-MM-DD ostatniej zmiany w ASARI (lastmod w sitemap-oferty.xml). */
+  updatedAt?: string;
+  /** RRRR-MM-DD pierwszego pojawienia się oferty na stronie (datePosted w JSON-LD). */
+  firstSeenAt?: string;
+};
+
+function toOffer(row: DbListing): Listing {
   return {
     id:             row.id,
     slug:           row.slug,
@@ -43,7 +64,8 @@ function toOffer(row: DbListing): Offer {
     type:           row.type,
     purpose:        row.purpose as "sprzedaz" | "wynajem",
     // Czyszczone przy odczycie, żeby objąć też stare rekordy, których sync nie aktualizuje (T6).
-    title:          replaceOldDomains(row.title ?? ""),
+    // Tytuły WERSALIKAMI → zdaniowe (K3), z zachowaniem nazwy miejscowości i „ul. …”.
+    title:          normalizeOfferTitle(replaceOldDomains(row.title ?? ""), row.location),
     description:    cleanListingText(row.description),
     location:       row.location,
     price:          Number(row.price),
@@ -62,6 +84,8 @@ function toOffer(row: DbListing): Offer {
     features:       row.features?.length > 0 ? row.features : undefined,
     agent:          row.agent         ?? undefined,
     nestedListings: row.nested_listings ?? undefined,
+    updatedAt:      toW3CDate(row.asari_last_updated),
+    firstSeenAt:    toW3CDate(row.first_seen_at),
   };
 }
 
@@ -69,7 +93,7 @@ function toOffer(row: DbListing): Offer {
 //
 // Tag "listings" — /api/sync wywołuje revalidateTag("listings") po każdej
 // zmianie danych. Strony natychmiast dostają odświeżone dane bez czekania
-// na revalidate: N. TTL 1800s to tylko siatka bezpieczeństwa.
+// na revalidate: N. TTL (LISTINGS_REVALIDATE) to tylko siatka bezpieczeństwa.
 
 async function query<T>(label: string, run: () => Promise<unknown>): Promise<T> {
   try {
@@ -87,7 +111,7 @@ const _queryAllListings = unstable_cache(
       order by id desc
     `),
   ["db-all-listings"],
-  { revalidate: 1800, tags: ["listings"] }
+  { revalidate: LISTINGS_REVALIDATE, tags: ["listings"] }
 );
 
 const _queryListing = unstable_cache(
@@ -98,7 +122,7 @@ const _queryListing = unstable_cache(
     return rows[0] ?? null;
   },
   ["db-listing"],
-  { revalidate: 1800, tags: ["listings"] }
+  { revalidate: LISTINGS_REVALIDATE, tags: ["listings"] }
 );
 
 const _queryListingBySlug = unstable_cache(
@@ -109,7 +133,7 @@ const _queryListingBySlug = unstable_cache(
     return rows[0] ?? null;
   },
   ["db-listing-by-slug"],
-  { revalidate: 1800, tags: ["listings"] }
+  { revalidate: LISTINGS_REVALIDATE, tags: ["listings"] }
 );
 
 const _querySimilarListings = unstable_cache(
@@ -123,22 +147,22 @@ const _querySimilarListings = unstable_cache(
       limit ${limit}
     `),
   ["db-similar-listings-v2"],
-  { revalidate: 1800, tags: ["listings"] }
+  { revalidate: LISTINGS_REVALIDATE, tags: ["listings"] }
 );
 
 // ─── Publiczne API dla stron ─────────────────────────────────────────────────
 
-export async function getAllListings(): Promise<Offer[]> {
+export async function getAllListings(): Promise<Listing[]> {
   const rows = await _queryAllListings();
   return rows.map(toOffer);
 }
 
-export async function getListing(id: number): Promise<Offer | null> {
+export async function getListing(id: number): Promise<Listing | null> {
   const row = await _queryListing(id);
   return row ? toOffer(row) : null;
 }
 
-export async function getListingBySlug(slug: string): Promise<Offer | null> {
+export async function getListingBySlug(slug: string): Promise<Listing | null> {
   const row = await _queryListingBySlug(slug);
   if (row) return toOffer(row);
   // Backward compat: old URLs used the numeric ASARI ID as slug
@@ -151,7 +175,7 @@ export async function getListingBySlug(slug: string): Promise<Offer | null> {
 export async function getSimilarListings(
   offer: Pick<Offer, "id" | "type" | "purpose">,
   limit = 3
-): Promise<Offer[]> {
+): Promise<Listing[]> {
   const rows = await _querySimilarListings(offer.id, limit, offer.type, offer.purpose);
   return rows.map(toOffer);
 }

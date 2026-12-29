@@ -8,6 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle2 } from "lucide-react";
 import { leadFormSchema, type LeadFormData } from "@/lib/schemas";
 import { COMPANY } from "@/lib/constants";
+import { trackEvent } from "@/lib/analytics";
 
 // FAZA 3: This card will be replaced by AI chatbot widget
 
@@ -36,6 +37,7 @@ export function Hero() {
         body: JSON.stringify({ ...data, source: "hero_lead", elapsedMs: Date.now() - mountedAt.current }),
       });
       if (res.ok) {
+        trackEvent("Formularz kontaktowy wysłany", { formularz: "hero_lead" });
         setSubmitted(true);
       } else {
         const body = await res.json().catch(() => ({}));

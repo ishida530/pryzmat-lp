@@ -132,6 +132,13 @@ export default function PolitykaPrywatnosci() {
             wyłączyć cookies w ustawieniach przeglądarki — może to wpłynąć na
             działanie niektórych funkcji strony.
           </p>
+          <p className="text-gray-600 leading-relaxed mt-4">
+            Statystyka odwiedzin: korzystamy z Vercel Web Analytics, żeby wiedzieć,
+            ile osób odwiedza stronę i które podstrony są przydatne. To anonimowa
+            statystyka zbiorcza — nie używa plików cookies, nie śledzi Cię między
+            stronami i nie pozwala nam ustalić, kim jesteś. Nie zapisujemy w niej
+            danych z formularzy (imienia, telefonu, e-maila ani treści wiadomości).
+          </p>
 
           <h2 className="text-xl font-bold text-brand-navy mt-8 mb-4">
             8. Kontakt w sprawach ochrony danych

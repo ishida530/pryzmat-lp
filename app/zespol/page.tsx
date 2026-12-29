@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Phone, Mail, Users } from "lucide-react";
 import { COMPANY } from "@/lib/constants";
+import { telHref } from "@/lib/offer-seo";
 import { getUsers } from "@/lib/asari";
 import type { AsariUser } from "@/lib/asari";
 
@@ -70,7 +71,7 @@ function AgentTile({ user }: { user: AsariUser }) {
       <div className="space-y-2 w-full">
         {user.phoneNumber && (
           <a
-            href={`tel:${user.phoneNumber}`}
+            href={`tel:${telHref(user.phoneNumber)}`}
             className="flex items-center justify-center gap-2 text-sm text-brand-navy hover:text-brand-blue transition-colors font-medium"
           >
             <Phone className="w-4 h-4" />

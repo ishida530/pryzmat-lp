@@ -6,6 +6,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { MobileContactBar } from "@/components/layout/MobileContactBar";
 import { ContactTracker } from "@/components/analytics/ContactTracker";
+import { Analytics } from "@vercel/analytics/next";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { COMPANY } from "@/lib/constants";
 
@@ -23,13 +24,6 @@ export const metadata: Metadata = {
   },
   description: `Biuro nieruchomości PRYZMAT — sprzedaż, wynajem i zarządzanie w Barczewie, Olsztynie i powiecie olsztyńskim. ${COMPANY.yearsActive} lat doświadczenia.`,
   robots: { index: true, follow: true },
-  icons: {
-    icon: [
-      { url: "/favicon.ico", sizes: "any" },
-      { url: "/favicon.png", sizes: "32x32", type: "image/png" },
-    ],
-    apple: "/apple-touch-icon.png",
-  },
   other: {
     "geo.region": "PL-WN",
     "geo.placename": `${COMPANY.address.city}, ${COMPANY.address.region}`,
@@ -53,6 +47,8 @@ export default function RootLayout({
         <Footer />
         <MobileContactBar />
         <ContactTracker />
+        {/* Vercel Web Analytics: odsłony bez cookies; działa po włączeniu w panelu projektu. */}
+        <Analytics />
       </body>
     </html>
   );

@@ -26,5 +26,6 @@ export const sql = neon(url, { fetchOptions: { cache: "no-store" } });
 // Ten zapisuje odpowiedź w Data Cache z tagiem "listings": /api/sync robi revalidateTag("listings"),
 // więc nowe dane pojawiają się zaraz po synchronizacji. NIE używać w /api/sync ani do zapisów.
 export const sqlCached = neon(url, {
-  fetchOptions: { next: { revalidate: 1800, tags: ["listings"] } },
+  // 6 h jak LISTINGS_REVALIDATE w lib/db.ts (nie importujemy, żeby uniknąć cyklu db ↔ neon).
+  fetchOptions: { next: { revalidate: 21600, tags: ["listings"] } },
 });

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Phone, Mail } from "lucide-react";
+import { telHref } from "@/lib/offer-seo";
 import type { Offer } from "@/components/sections/OffersClient";
 
 interface Props {
@@ -34,7 +35,7 @@ export function AgentCard({ agent }: Props) {
           <p className="font-bold text-brand-navy truncate">{fullName}</p>
           {agent.phoneNumber && (
             <a
-              href={`tel:${agent.phoneNumber}`}
+              href={`tel:${telHref(agent.phoneNumber)}`}
               className="flex items-center gap-1 text-sm text-brand-blue hover:underline mt-0.5"
             >
               <Phone className="w-3.5 h-3.5" />

@@ -238,11 +238,13 @@ export function mapToOffer(listing: AsariListing): Offer {
 
   const city = listing.location?.locality ?? "—";
   // Dla domów i lokali metraż to powierzchnia budynku, a działka trafia do cech oferty.
+  // Cecha „Działka:” także wtedy, gdy ASARI nie podaje powierzchni budynku (np. siedlisko) — `area`
+  // jest wtedy powierzchnią działki i offerAreas() (lib/offer-seo.ts) po tej cesze to rozpoznaje (T5).
   const buildingArea = listing.totalArea ?? listing.livingArea;
   const isLot = type === "Działka";
   const area = (isLot ? listing.lotArea ?? buildingArea : buildingArea ?? listing.lotArea) ?? 0;
   const lotFeature =
-    !isLot && buildingArea && listing.lotArea
+    !isLot && listing.lotArea
       ? [`Działka: ${String(listing.lotArea).replace(".", ",")} m²`]
       : [];
 

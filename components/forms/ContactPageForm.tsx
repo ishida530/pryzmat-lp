@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Phone, Mail, MapPin, Clock, CheckCircle2, MessageSquare } from "lucide-react";
 import { contactFormSchema, type ContactFormData } from "@/lib/schemas";
 import { COMPANY } from "@/lib/constants";
+import { trackEvent } from "@/lib/analytics";
 
 // FAZA 3: Add AI chat button near the contact form
 
@@ -72,6 +73,7 @@ export function ContactPageForm() {
         body: JSON.stringify({ ...data, source: "contact_page", elapsedMs: Date.now() - mountedAt.current, ofertaId: searchParams.get("id") ?? undefined }),
       });
       if (res.ok) {
+        trackEvent("Formularz kontaktowy wysłany", { formularz: "contact_page", cel: data.szukasz });
         setSubmitted(true);
         reset();
       } else {

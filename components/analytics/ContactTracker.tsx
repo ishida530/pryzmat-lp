@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { trackEvent } from "@/lib/analytics";
 
 const SOURCE_KEY = "marzdom_source";
 
@@ -38,8 +39,14 @@ export function ContactTracker() {
       const link = (event.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
       if (!link) return;
       const href = link.getAttribute("href") ?? "";
-      if (href.startsWith("tel:")) sendContactEvent("tel");
-      else if (/^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(href)) sendContactEvent("whatsapp");
+      // contact_events (własna baza) zostaje źródłem prawdy; Vercel Analytics to dodatkowy podgląd.
+      if (href.startsWith("tel:")) {
+        sendContactEvent("tel");
+        trackEvent("Kliknięcie telefonu", { sciezka: location.pathname });
+      } else if (/^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(href)) {
+        sendContactEvent("whatsapp");
+        trackEvent("Kliknięcie WhatsApp", { sciezka: location.pathname });
+      }
     };
     document.addEventListener("click", onClick, { capture: true });
     return () => document.removeEventListener("click", onClick, { capture: true });
