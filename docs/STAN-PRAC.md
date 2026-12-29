@@ -33,7 +33,7 @@ Plik do kontynuacji pracy w nowej sesji. Najpierw przeczytaj ten plik, potem dok
 - 29.12.2026, main = 79e639c (merge 7ee0a8c zespołu „braki”, szczegóły w `docs/RAPORT-zespol-braki.md`): Vercel Web Analytics (włączone w projekcie przez CLI), ikony strony, plany ogólne sprawdzone 29.12 + przypomnienie mailowe po 90 dniach (`docs/PLANY-OGOLNE-aktualizacja.md`), opisy meta ofert, lastmod, revalidate 6 h, nagłówki bezpieczeństwa, ostre zdjęcia na /oferty. Sprawdzone na produkcji; PageSpeed mobile NIE zmierzony.
 
 ## W toku / następne kroki techniczne
-- Szablony maili: worktree `C:\pryzmat\wt-maile`, gałąź `zespol-maile` (od 79e639c). Po raporcie: przegląd, pokazać podgląd właścicielowi, merge, preview, produkcja.
+- Szablony maili wdrożone 29.12.2026 (main = b5905c4): `lib/email/layout.ts`, `lib/leads/client-emails.ts`, opis w `docs/SZABLONY-maili.md`, podgląd `docs/podglad-maili/index.html`. DO ZROBIENIA: test w prawdziwym Gmailu/Outlooku (jedno zgłoszenie ze strony); decyzja o limicie potwierdzeń na ten sam adres e-mail. Worktree `C:\pryzmat\wt-maile` scalony.
 - Dysk C: był pełny 29.12.2026 (po skasowaniu `.next` w worktree ok. 385 MB wolnego). Przed buildem sprawdzić miejsce.
 - Worktree `C:\pryzmat\wt-braki` (zespol-braki) scalony. Przed usunięciem KAŻDEGO worktree najpierw odłączyć link: `cmd /c rmdir <worktree>\node_modules` (bez /s!), inaczej można skasować node_modules głównego repo.
 - ASARI: oferta Radosty ma w tytule 4,31 ha, w danych 7600 m² (do wyjaśnienia przez biuro).
