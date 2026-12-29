@@ -3,10 +3,12 @@ import { COMPANY } from "@/lib/constants";
 import { escapeHtml } from "./escape";
 import { INTENT_LABEL, PRIORITY_LABEL, type Intent, type Priority } from "./rules";
 import { signLeadId } from "./token";
+import { generalPlansReminder, type GeneralPlansReminder } from "@/lib/geo/plany-ogolne";
 
 // Codzienny mail kontrolny dla biura (cron /api/cron/zgloszenia):
 // - GORĄCE i CIEPŁE zgłoszenia z ostatnich 7 dni bez kliknięcia „Kontakt nawiązany”,
-// - w poniedziałki podsumowanie minionego tygodnia (pilność, czas reakcji, kliknięcia tel/WhatsApp).
+// - w poniedziałki podsumowanie minionego tygodnia (pilność, czas reakcji, kliknięcia tel/WhatsApp)
+//   oraz przypomnienie o przeglądzie tabeli planów ogólnych (Paszport działki), gdy jest starsza niż 90 dni.
 
 export interface PendingLead {
   id: string;
@@ -24,6 +26,7 @@ export interface WeeklyStats {
   contacted: number; // zgłoszenia (bez spamu) z kliknięciem „Kontakt nawiązany”
   medianReactionMin: number | null;
   clicks: { tel: number; whatsapp: number; formularz: number };
+  plansReminder: GeneralPlansReminder | null; // null = tabela planów ogólnych aktualna
 }
 
 export async function pendingHotLeads(): Promise<PendingLead[]> {
@@ -70,7 +73,13 @@ export async function weeklyStats(): Promise<WeeklyStats> {
   for (const row of clicks as { type: string; n: number }[]) {
     if (row.type in clickCounts) clickCounts[row.type as keyof typeof clickCounts] = row.n;
   }
-  return { byPriority, contacted: r.contacted ?? 0, medianReactionMin: median, clicks: clickCounts };
+  return {
+    byPriority,
+    contacted: r.contacted ?? 0,
+    medianReactionMin: median,
+    clicks: clickCounts,
+    plansReminder: generalPlansReminder(),
+  };
 }
 
 const when = (iso: string) =>
@@ -100,10 +109,43 @@ function contactedUrl(id: string): string | null {
 const what = (l: PendingLead) =>
   [l.intent_label ?? (l.intent ? INTENT_LABEL[l.intent] : null), l.property_type].filter(Boolean).join(" – ");
 
+// Paszport działki podaje status planu ogólnego z ręcznej tabeli (lib/geo/plany-ogolne.ts).
+// Bez przeglądu co kilka miesięcy klient dostałby stare dane — stąd przypomnienie w raporcie.
+const plansIntro = (p: GeneralPlansReminder) =>
+  p.daysSince >= 0
+    ? `Tabela planów ogólnych w Paszporcie działki była sprawdzana ${p.checkedAt} (${p.daysSince} dni temu).`
+    : `Data sprawdzenia tabeli planów ogólnych („${p.checkedAt}”) ma zły format.`;
+const PLANS_HOWTO =
+  "Otwórz linki i porównaj status z tabelą w lib/geo/plany-ogolne.ts; zmiany (i nową datę) wpisuje programista — instrukcja: docs/PLANY-OGOLNE-aktualizacja.md.";
+const planStatusLabel = (s: string) => (s === "do_sprawdzenia" ? "do sprawdzenia – możliwa zmiana" : "obowiązuje");
+
+function plansReminderText(p: GeneralPlansReminder): string[] {
+  return [
+    "PRZYPOMNIENIE: SPRAWDŹ PLANY OGÓLNE GMIN",
+    "",
+    plansIntro(p),
+    PLANS_HOWTO,
+    "",
+    ...p.links.map((l) => `- ${l.gmina} (${planStatusLabel(l.status)}): ${l.url}`),
+  ];
+}
+
+function plansReminderHtml(p: GeneralPlansReminder): string {
+  return `<h2 style="font-size:18px;color:#B45309;margin:28px 0 8px">Przypomnienie: sprawdź plany ogólne gmin</h2>
+    <p style="margin:0 0 8px;color:#4B5563">${escapeHtml(plansIntro(p))} ${escapeHtml(PLANS_HOWTO)}</p>
+    <ul style="margin:0;padding-left:18px;font-size:14px">${p.links
+      .map(
+        (l) =>
+          `<li><a href="${escapeHtml(l.url)}" style="color:#1B3A6B">${escapeHtml(l.gmina)}</a> <span style="color:#6B7280">(${escapeHtml(planStatusLabel(l.status))})</span></li>`
+      )
+      .join("")}</ul>`;
+}
+
 export function reportSubject(pending: PendingLead[], weekly: WeeklyStats | null): string {
   const parts: string[] = [];
   if (pending.length) parts.push(`${pending.length} bez kontaktu`);
   if (weekly) parts.push("podsumowanie tygodnia");
+  if (weekly?.plansReminder) parts.push("sprawdź plany ogólne");
   return `[Zgłoszenia] ${parts.join(" + ")} – ${COMPANY.shortName}`;
 }
 
@@ -129,6 +171,7 @@ export function reportText(pending: PendingLead[], weekly: WeeklyStats | null): 
       `Mediana czasu reakcji: ${weekly.medianReactionMin === null ? "brak danych (nikt nie kliknął „Kontakt nawiązany”)" : duration(weekly.medianReactionMin)}`,
       `Kliknięcia na stronie: telefon ${weekly.clicks.tel}, WhatsApp ${weekly.clicks.whatsapp}; wysłane formularze ${weekly.clicks.formularz}`
     );
+    if (weekly.plansReminder) lines.push("", "", ...plansReminderText(weekly.plansReminder));
   }
   lines.push("", `Raport automatyczny z ${COMPANY.website.replace(/^https?:\/\//, "")} (codziennie rano).`);
   return lines.join("\n");
@@ -164,7 +207,7 @@ export function reportHtml(pending: PendingLead[], weekly: WeeklyStats | null): 
             ${row("Kliknięcia: telefon", String(weekly.clicks.tel))}
             ${row("Kliknięcia: WhatsApp", String(weekly.clicks.whatsapp))}
             ${row("Wysłane formularze", String(weekly.clicks.formularz))}
-          </table>`;
+          </table>${weekly.plansReminder ? plansReminderHtml(weekly.plansReminder) : ""}`;
       })()
     : "";
 

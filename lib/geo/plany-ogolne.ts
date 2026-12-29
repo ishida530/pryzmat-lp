@@ -1,6 +1,8 @@
 // Status planów ogólnych gmin — tabela prowadzona RĘCZNIE (SPEC §2.5).
-// Przegląd raz w miesiącu: e-mapa.net/plan_ogolny/ (dane z Dz. Urz. Woj. Warm.-Maz.). Ostatnia aktualizacja: 2026-12-28.
+// Źródło: e-mapa.net/plan_ogolny/{teryt}-{nazwa} (dane z Dz. Urz. Woj. Warm.-Maz.). Ostatnie sprawdzenie: 2026-12-29.
 // Zasada: tylko to, co sprawdzone; resztę oznaczamy „do sprawdzenia”.
+// Jak aktualizować: docs/PLANY-OGOLNE-aktualizacja.md. Gdy od GENERAL_PLANS_CHECKED_AT minie ponad
+// GENERAL_PLANS_MAX_AGE_DAYS dni, poniedziałkowe podsumowanie tygodnia (cron /api/cron/zgloszenia) przypomina o przeglądzie.
 
 export const GMINY = [
   "Barczewo",
@@ -22,7 +24,11 @@ export interface GeneralPlanStatus {
   sourceUrl: string | null;
 }
 
-export const GENERAL_PLANS_CHECKED_AT = "28.12.2026";
+// Data ostatniego FAKTYCZNEGO sprawdzenia źródła (DD.MM.RRRR). Zmieniaj tylko po sprawdzeniu wszystkich linków.
+export const GENERAL_PLANS_CHECKED_AT = "29.12.2026";
+
+// Po ilu dniach od sprawdzenia przypominać o przeglądzie tabeli.
+export const GENERAL_PLANS_MAX_AGE_DAYS = 90;
 
 export const GENERAL_PLANS: Record<Exclude<Gmina, "inna">, GeneralPlanStatus> = {
   Barczewo: {
@@ -72,6 +78,33 @@ export const GENERAL_PLANS: Record<Exclude<Gmina, "inna">, GeneralPlanStatus> = 
     sourceUrl: "https://e-mapa.net/plan_ogolny/281411-stawiguda",
   },
 };
+
+export interface GeneralPlansReminder {
+  checkedAt: string;
+  daysSince: number;
+  // Najpierw gminy „do sprawdzenia” (tam zmiana jest najbardziej prawdopodobna), potem reszta.
+  links: { gmina: string; status: GeneralPlanStatus["status"]; url: string }[];
+}
+
+/** Dni od GENERAL_PLANS_CHECKED_AT; null, gdy data jest w złym formacie. */
+export function generalPlansAgeDays(now: Date = new Date()): number | null {
+  const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(GENERAL_PLANS_CHECKED_AT);
+  if (!m) return null;
+  const checked = Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+  return Math.floor((now.getTime() - checked) / 86_400_000);
+}
+
+/** Przypomnienie do raportu tygodniowego albo null, gdy tabela jest świeża. */
+export function generalPlansReminder(now: Date = new Date()): GeneralPlansReminder | null {
+  const age = generalPlansAgeDays(now);
+  // Zły format daty też jest powodem do przeglądu (ktoś wpisał datę inaczej).
+  if (age !== null && age <= GENERAL_PLANS_MAX_AGE_DAYS) return null;
+  const links = Object.entries(GENERAL_PLANS)
+    .filter(([, p]) => p.sourceUrl)
+    .map(([gmina, p]) => ({ gmina, status: p.status, url: p.sourceUrl as string }))
+    .sort((a, b) => Number(b.status === "do_sprawdzenia") - Number(a.status === "do_sprawdzenia"));
+  return { checkedAt: GENERAL_PLANS_CHECKED_AT, daysSince: age ?? -1, links };
+}
 
 export function generalPlanFor(gmina: string): GeneralPlanStatus | null {
   return (GENERAL_PLANS as Record<string, GeneralPlanStatus>)[gmina] ?? null;
