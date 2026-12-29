@@ -36,4 +36,13 @@ module.exports = {
       },
     ];
   },
+  // Ikony są w app/ (icon.png, apple-icon.png, favicon.ico) i Next sam dodaje <link> w <head>.
+  // iOS i część przeglądarek pytają jednak o stałe adresy bez <link> — podajemy im te same pliki (T14).
+  async rewrites() {
+    return [
+      { source: "/apple-touch-icon.png", destination: "/apple-icon.png" },
+      { source: "/apple-touch-icon-precomposed.png", destination: "/apple-icon.png" },
+      { source: "/favicon.png", destination: "/icon.png" },
+    ];
+  },
 };
