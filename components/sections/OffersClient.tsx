@@ -238,7 +238,13 @@ export function OffersClient({ offers }: { offers: Offer[] }) {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filtered.map((offer) => {
+          {filtered.map((offer, index) => {
+            // Zdjęcie karty (decyzja z 29.12.2026, docs/RAPORT-zespol-braki.md): ostre `normal` z ASARI
+            // (1024×768, śr. ok. 300 KB), bo miniatura 180×120 na karcie ~380 px (×2–3 na telefonie)
+            // jest rozmyta. Miniatura (~10 KB) ładuje się od razu jako rozmyte tło-podgląd pod spodem.
+            // Pierwsze 3 karty (pierwszy ekran) od razu, reszta leniwie — przeglądarka pobiera je dopiero przy przewijaniu.
+            const cardImage = offer.imageUrl ?? offer.thumbnailUrl;
+            const eager = index < 3;
             const isThisPending = isPending && pendingSlug === offer.slug;
             return (
             <Link
@@ -254,12 +260,22 @@ export function OffersClient({ offers }: { offers: Offer[] }) {
             >
               {/* Image */}
               <div className="h-44 bg-gradient-to-br from-brand-navy/10 to-brand-blue/10 flex items-center justify-center relative overflow-hidden">
-                {offer.thumbnailUrl ? (
+                {cardImage ? (
                   <>
+                    {offer.thumbnailUrl && offer.thumbnailUrl !== cardImage && (
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-cover bg-center blur-md scale-110"
+                        style={{ backgroundImage: `url(${offer.thumbnailUrl})` }}
+                      />
+                    )}
                     <Image
-                      src={offer.thumbnailUrl}
+                      src={cardImage}
                       alt={offer.title}
                       fill
+                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                      loading={eager ? "eager" : "lazy"}
+                      decoding="async"
                       className={`object-cover transition-transform duration-300 ${offer.status === "Active" ? "group-hover:scale-110" : ""} ${isThisPending ? "scale-110 brightness-75" : ""}`}
                     />
                     <div className="absolute inset-0 bg-gradient-to-br from-brand-navy/15 via-transparent to-brand-navy/10 pointer-events-none" />
