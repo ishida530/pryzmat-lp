@@ -46,7 +46,7 @@ export function Navbar() {
           </Link>
 
           {/* Desktop navigation */}
-          <div className="hidden lg:flex items-center gap-4 xl:gap-7">
+          <div className="hidden lg:flex items-center gap-3 xl:gap-7">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
