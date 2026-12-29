@@ -128,3 +128,18 @@
 .b-fade-up {
   animation: bFadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
+
+/* Pasek „Zadzwoń / WhatsApp” chowa się podczas pisania (klawiatura ekranowa) i wraca z opóźnieniem,
+   żeby nie wskoczyć pod palec przy „Wyślij”. */
+.contact-bar {
+  transition: transform 0.15s ease 0.4s;
+}
+body:has(input:not([type="checkbox"]):not([type="radio"]):focus, textarea:focus) .contact-bar {
+  transform: translateY(110%);
+  transition-delay: 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .contact-bar {
+    transition-duration: 0s;
+  }
+}

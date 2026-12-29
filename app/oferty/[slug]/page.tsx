@@ -338,7 +338,8 @@ async function ListingDetailContent({ offer }: { offer: Listing }) {
                     <span className="text-2xl text-gray-500">Cena do negocjacji</span>
                   )}
                 </p>
-                {offer.priceM2 && offer.priceM2 > 0 && (
+                {/* Dom bez powierzchni budynku (np. siedlisko): cena za m² z ASARI nie pasuje do pokazanej działki. */}
+                {offer.priceM2 && offer.priceM2 > 0 && (offer.type === "Działka" || offerAreas(offer).building) && (
                   <p className="text-sm text-gray-500 mt-1">
                     {formatPrice(offer.priceM2)} / m²
                   </p>
@@ -470,7 +471,7 @@ async function ListingDetailContent({ offer }: { offer: Listing }) {
 
           {/* Right column */}
           <div className="lg:col-span-1">
-            <div className="sticky top-8 space-y-0">
+            <div className="sticky top-24 space-y-0">
               {/* Contact CTA */}
               <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8">
                 <h2 className="text-xl font-bold text-brand-navy mb-2">Zainteresowany?</h2>

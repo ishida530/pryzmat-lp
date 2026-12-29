@@ -62,6 +62,8 @@ export function ContactPageForm() {
       setValue("wiadomosc", `Pytanie o ofertę: ${oferta}\n`);
     } else if (temat === "dzialka") {
       setValue("wiadomosc", "Proszę o sprawdzenie działki.\nMiejscowość i numer działki: ");
+    } else if (temat === "rozmowa") {
+      setValue("wiadomosc", "Proszę o telefon."); // „Zamów rozmowę” z panelu w nagłówku
     }
   }, [oferta, temat, setValue]);
 

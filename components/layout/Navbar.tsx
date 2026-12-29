@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Menu, X, Phone } from "lucide-react";
 import { COMPANY } from "@/lib/constants";
+import { PhonePanel } from "./PhonePanel";
 
 const navLinks = [
   { href: "/oferty", label: "Oferty" },
@@ -59,19 +60,14 @@ export function Navbar() {
 
           {/* Right side — phone + CTA + hamburger */}
           <div className="flex items-center gap-3 shrink-0">
-            <a
-              href={`tel:${COMPANY.phone}`}
-              className="hidden md:flex items-center gap-2 text-gray-300 hover:text-white text-sm transition-colors"
-            >
-              <Phone className="w-4 h-4" aria-hidden="true" />
-              <span className="font-medium">{COMPANY.phoneDisplay}</span>
-            </a>
+            <PhonePanel />
 
             <Link
               href="/kontakt?wycena=1"
               className="hidden sm:inline-flex items-center bg-brand-red text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-red-700 transition-colors whitespace-nowrap"
             >
-              Bezpłatna konsultacja
+              <span className="lg:hidden xl:inline">Bezpłatna konsultacja</span>
+              <span className="hidden lg:inline xl:hidden">Konsultacja</span>
             </Link>
 
             <button

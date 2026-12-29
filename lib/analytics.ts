@@ -10,7 +10,9 @@ export type AnalyticsEvent =
   | "Formularz kontaktowy wysłany"
   | "Kliknięcie telefonu"
   | "Kliknięcie WhatsApp"
-  | "Udostępnienie oferty";
+  | "Udostępnienie oferty"
+  | "Panel telefonu otwarty"
+  | "Numer telefonu skopiowany";
 
 export function trackEvent(name: AnalyticsEvent, props?: Record<string, string>) {
   try {

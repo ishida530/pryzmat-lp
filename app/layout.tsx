@@ -39,7 +39,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="pl" className={inter.variable}>
-      <body className={`${inter.className} min-h-screen flex flex-col pb-16 lg:pb-0`}>
+      <body className={`${inter.className} min-h-screen flex flex-col pb-16 md:pb-0`}>
         <Navbar />
         <main className="flex-1">
           <PageTransition>{children}</PageTransition>
