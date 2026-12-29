@@ -89,7 +89,8 @@ async function runSync(full = false) {
   // `flat`: opis z dawnego importu, który gubił podział na linie — pobierz jeszcze raz (naprawia się samo).
   const existing = await sql`
     select id, asari_last_updated,
-           (length(description) > 200 and position(chr(10) in description) = 0) as flat
+           (length(description) > 200 and position(chr(10) in description) = 0) as flat,
+           (plot is null and type in ('Działka', 'Dom')) as no_plot
     from listings
   `.catch((err: unknown) => {
     throw new Error(`DB read error: ${errMsg(err)}`);
@@ -99,11 +100,12 @@ async function runSync(full = false) {
     existing.map(r => [r.id as number, r.asari_last_updated as string])
   );
 
-  const flatIds = new Set(existing.filter(r => r.flat).map(r => r.id as number));
+  // `no_plot`: oferta sprzed dodania kolumny plot — też pobierz jeszcze raz.
+  const refetchIds = new Set(existing.filter(r => r.flat || r.no_plot).map(r => r.id as number));
 
   // 3. Kategoryzacja
   const toFetch = refs.filter(r => {
-    if (full || flatIds.has(r.id)) return true;
+    if (full || refetchIds.has(r.id)) return true;
     const cached = dbMap.get(r.id);
     return cached === undefined || cached !== r.lastUpdated;
   });
@@ -171,6 +173,7 @@ async function runSync(full = false) {
         features:           offer.features          ?? [],
         agent:              offer.agent             ?? null,
         nested_listings:    offer.nestedListings    ?? null,
+        plot:               offer.plot              ?? null,
         parent_listing_id:  parentListingById.get(offer.id) ?? null,
         synced_at:          new Date().toISOString(),
       };

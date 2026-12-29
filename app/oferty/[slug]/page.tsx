@@ -18,6 +18,8 @@ import {
 import { COMPANY } from "@/lib/constants";
 import { getAllListings, getListingBySlug, getSimilarListings, type Listing } from "@/lib/db";
 import { asariImageUrl } from "@/lib/asari";
+import { plotParams } from "@/lib/plot-params";
+import { PlotParams } from "@/components/sections/PlotParams";
 import { offerAreas, offerMetaDescription, showPriceM2 } from "@/lib/offer-seo";
 import { getAllPosts } from "@/lib/blog";
 import { ImageGallery } from "@/components/sections/ImageGallery";
@@ -66,6 +68,11 @@ export async function generateMetadata({ params }: OfferDetailPageProps): Promis
   return offer.status === "Cancelled"
     ? { ...metadata, robots: { index: false, follow: true } }
     : metadata;
+}
+
+function roomsLabel(n: number) {
+  if (n === 1) return "pokój";
+  return n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "pokoje" : "pokoi";
 }
 
 function formatPrice(price: number) {
@@ -227,6 +234,7 @@ function PlotChecklist() {
 
 async function ListingDetailContent({ offer }: { offer: Listing }) {
   const similarOffers = await getSimilarListings(offer, 3);
+  const plot = offer.plot ? plotParams({ ...offer.plot, headerAdvertisement: offer.title }) : [];
   const typeCrumb = TYPE_CRUMB[offer.type];
 
   return (
@@ -367,7 +375,7 @@ async function ListingDetailContent({ offer }: { offer: Listing }) {
                       <DoorOpen className="w-5 h-5 text-brand-blue" />
                     </div>
                     <p className="text-2xl font-bold text-brand-blue">{offer.rooms}</p>
-                    <p className="text-xs text-gray-500 mt-1">pokoi</p>
+                    <p className="text-xs text-gray-500 mt-1">{roomsLabel(offer.rooms)}</p>
                   </div>
                 )}
 
@@ -414,6 +422,11 @@ async function ListingDetailContent({ offer }: { offer: Listing }) {
                 </div>
               )}
             </div>
+
+            <PlotParams
+              params={plot}
+              contactHref={`/kontakt?oferta=${encodeURIComponent(offer.title)}&id=${offer.id}`}
+            />
 
             {/* Features */}
             {offer.features && offer.features.length > 0 && (

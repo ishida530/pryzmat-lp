@@ -4,7 +4,7 @@ import { COMPANY } from "@/lib/constants";
 import { parcelFormSchema } from "@/lib/schemas";
 import { recordContactEvent } from "@/lib/contact-events";
 import { sendMessage } from "@/lib/telegram";
-import { createAsariLead } from "@/lib/leads/asari";
+import { buildAsariDraft, createAsariLead } from "@/lib/leads/asari";
 import { escapeHtml } from "@/lib/leads/escape";
 import { PARCEL_PLAN_LABEL, scoreParcelLead } from "@/lib/leads/rules";
 import { smsDraft } from "@/lib/leads/sms";
@@ -124,6 +124,7 @@ export async function POST(request: NextRequest) {
       ipHash,
     });
 
+    const contact = { name: data.imie || "Paszport działki", phone: data.telefon, email: data.email || undefined };
     const transport = smtpTransport();
     const text = cardText(card, payload, sms, contactedUrl, extra);
     let mailSent = false;
@@ -131,7 +132,7 @@ export async function POST(request: NextRequest) {
     const [asariId] = await Promise.all([
       card.priority === "spam"
         ? Promise.resolve(null)
-        : createAsariLead({ name: data.imie || "Paszport działki", phone: data.telefon, email: data.email || undefined }),
+        : createAsariLead(contact, buildAsariDraft(card, payload, contact)),
       transport
         ? // `async`: błąd szablonu też trafia do alertMailFailure, a nie do ogólnego błędu 500.
           (async () =>

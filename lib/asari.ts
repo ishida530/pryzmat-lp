@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import type { Offer } from "@/components/sections/OffersClient";
+import { pickPlot } from "./plot-params";
 import { cleanListingText, replaceOldDomains, stripHtml } from "./listing-text";
 
 const BASE_URL = "https://api.asari.pro/site";
@@ -36,6 +37,8 @@ async function asariPost<T>(
     method: "POST",
     headers: buildHeaders(),
     body,
+    // Bez limitu zawieszone ASARI blokowało poranny mail i synchronizację.
+    signal: AbortSignal.timeout(10_000),
     ...cacheInit,
   });
 
@@ -112,15 +115,32 @@ export interface AsariListing {
   geoLat?: number;
   geoLng?: number;
   country?: { id: number; name: string; code: string };
-  rooms?: number;
-  bathrooms?: number;
-  floor?: number;
-  totalFloors?: number;
+  noOfRooms?: number | string | null;
+  noOfBathrooms?: number | string | null;
+  floorNo?: number | string | null;
+  noOfFloors?: number | string | null;
   images?: AsariImage[];
   availableNeighborhoodList?: string[];
   communicationList?: string[];
   agent?: AsariAgent;
   parentListing?: { id: number; listingId: string; name: string } | null;
+  // Parametry działki na stronę oferty (lib/plot-params.ts).
+  lotType?: string | null;
+  localPlan?: string | null;
+  zoningPlan?: string[] | null;
+  issuedBuildingConditions?: boolean | null;
+  electricityStatus?: string | null;
+  waterTypeList?: string[] | null;
+  sewerageTypeList?: string[] | null;
+  gasStatus?: string | null;
+  drivewayType?: string | null;
+  lotShape?: string | null;
+  lotForm?: string | null;
+  encloseType?: string | null;
+  dividingPossibility?: boolean | null;
+  mediaList?: Array<{ value: string }> | null;
+  // Pola wewnętrzne biura — tylko do kontroli ofert (lib/listing-audit.ts), nigdy na stronę.
+  provisionAmount?: number | null;
   nestedListings?: Array<{ id: number; listingId: string }>;
 }
 
@@ -215,6 +235,12 @@ function buildSlug(listing: AsariListing): string {
 // Mapper: AsariListing → Offer
 // ---------------------------------------------------------------------------
 
+// Kolumny w bazie są całkowite; wartości innej niż liczba (np. „parter” słownie) nie zgadujemy.
+function wholeNumber(v: number | string | null | undefined): number | undefined {
+  const n = typeof v === "string" && v.trim() ? Number(v) : v;
+  return typeof n === "number" && Number.isInteger(n) ? n : undefined;
+}
+
 export function mapToOffer(listing: AsariListing): Offer {
   const { type, purpose } = SECTION_MAP[listing.section] ?? {
     type: listing.section,
@@ -262,10 +288,10 @@ export function mapToOffer(listing: AsariListing): Offer {
     area,
     unit: "m²",
     purpose,
-    rooms: listing.rooms ?? undefined,
-    bathrooms: listing.bathrooms ?? undefined,
-    floor: listing.floor ?? undefined,
-    totalFloors: listing.totalFloors ?? undefined,
+    rooms: wholeNumber(listing.noOfRooms),
+    bathrooms: wholeNumber(listing.noOfBathrooms),
+    floor: wholeNumber(listing.floorNo),
+    totalFloors: wholeNumber(listing.noOfFloors),
     features: features.length > 0 ? features : undefined,
     imageUrl,
     thumbnailUrl,
@@ -282,6 +308,7 @@ export function mapToOffer(listing: AsariListing): Offer {
         }
       : undefined,
     nestedListings: listing.nestedListings,
+    plot: isLot || type === "Dom" ? pickPlot(listing) : undefined,
   };
 }
 

@@ -40,6 +40,7 @@ interface DbListing {
   features: string[];
   agent: Offer["agent"] | null;
   nested_listings: Offer["nestedListings"] | null;
+  plot: Offer["plot"] | null;
   // Format z ASARI (zwykle „RRRR-MM-DD gg:mm:ss”) — data ostatniej zmiany oferty w CRM.
   asari_last_updated: string | null;
   // Pierwsze pojawienie się oferty w bazie; NULL dla ofert sprzed dodania kolumny (db/schema.sql).
@@ -84,6 +85,7 @@ function toOffer(row: DbListing): Listing {
     features:       row.features?.length > 0 ? row.features : undefined,
     agent:          row.agent         ?? undefined,
     nestedListings: row.nested_listings ?? undefined,
+    plot:           row.plot          ?? undefined,
     updatedAt:      toW3CDate(row.asari_last_updated),
     firstSeenAt:    toW3CDate(row.first_seen_at),
   };

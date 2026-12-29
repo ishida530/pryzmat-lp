@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useTransition } from "react";
+import type { PlotData } from "@/lib/plot-params";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -39,6 +40,8 @@ export interface Offer {
     imageId?: number | null;
   };
   nestedListings?: Array<{ id: number; listingId: string }>;
+  /** Parametry działki z ASARI (lib/plot-params.ts). */
+  plot?: PlotData;
 }
 
 const purposeOptions = [

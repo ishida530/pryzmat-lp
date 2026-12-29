@@ -20,6 +20,7 @@ import {
   small,
   textFooter,
 } from "@/lib/email/layout";
+import type { ListingIssues } from "@/lib/listing-audit";
 import { generalPlansReminder, type GeneralPlansReminder } from "@/lib/geo/plany-ogolne";
 
 // Codzienny mail kontrolny dla biura (cron /api/cron/zgloszenia):
@@ -231,15 +232,38 @@ function channelsHtml(channels: ChannelStat[]): string {
 const REPORT_NOTE = `Raport automatyczny z ${SITE_LABEL} (codziennie rano).`;
 const NO_REACTION_DATA = "brak danych (nikt nie kliknął „Kontakt nawiązany”)";
 
-export function reportSubject(pending: PendingLead[], weekly: WeeklyStats | null): string {
+const AUDIT_TITLE = "Oferty do poprawienia w ASARI";
+const AUDIT_NOTE =
+  "Automatyczne porównanie danych z ASARI. Umów ten raport nie sprawdza.";
+
+function auditText(offers: ListingIssues[]): string[] {
+  return [
+    `${AUDIT_TITLE.toUpperCase()} (${offers.length})`,
+    "",
+    ...offers.map((o) => `- ${o.listingId} · ${o.title}: ${o.issues.join("; ")}`),
+    "",
+    AUDIT_NOTE,
+  ];
+}
+
+function auditHtml(offers: ListingIssues[]): string {
+  return section(
+    `${AUDIT_TITLE} (${offers.length})`,
+    list(offers.map((o) => `<strong>${escapeHtml(o.listingId)}</strong> &middot; ${escapeHtml(o.title)}<br>${escapeHtml(o.issues.join("; "))}`)) +
+      small(AUDIT_NOTE)
+  );
+}
+
+export function reportSubject(pending: PendingLead[], weekly: WeeklyStats | null, offers: ListingIssues[] = []): string {
   const parts: string[] = [];
   if (pending.length) parts.push(`${pending.length} bez kontaktu`);
   if (weekly) parts.push("podsumowanie tygodnia");
   if (weekly?.plansReminder) parts.push("sprawdź plany ogólne");
+  if (offers.length) parts.push(`oferty do poprawienia: ${offers.length}`);
   return `[Zgłoszenia] ${parts.join(" + ")} – ${COMPANY.shortName}`;
 }
 
-export function reportText(pending: PendingLead[], weekly: WeeklyStats | null): string {
+export function reportText(pending: PendingLead[], weekly: WeeklyStats | null, offers: ListingIssues[] = []): string {
   const lines: string[] = [];
   if (pending.length) {
     lines.push("GORĄCE i CIEPŁE zgłoszenia z ostatnich 7 dni bez potwierdzonego kontaktu:", "");
@@ -264,6 +288,7 @@ export function reportText(pending: PendingLead[], weekly: WeeklyStats | null): 
     lines.push("", "", ...channelsText(weekly.channels));
     if (weekly.plansReminder) lines.push("", "", ...plansReminderText(weekly.plansReminder));
   }
+  if (offers.length) lines.push(...(lines.length ? ["", ""] : []), ...auditText(offers));
   lines.push("", REPORT_NOTE, "", textFooter());
   return lines.join("\n");
 }
@@ -291,7 +316,7 @@ function tiles(by: Record<Priority, number>): string {
     .join("")}</tr></table>`;
 }
 
-export function reportHtml(pending: PendingLead[], weekly: WeeklyStats | null): string {
+export function reportHtml(pending: PendingLead[], weekly: WeeklyStats | null, offers: ListingIssues[] = []): string {
   const pendingHtml = pending.length
     ? section(
         `Bez potwierdzonego kontaktu (${pending.length})`,
@@ -320,16 +345,17 @@ export function reportHtml(pending: PendingLead[], weekly: WeeklyStats | null): 
       ) + channelsHtml(weekly.channels) + (weekly.plansReminder ? plansReminderHtml(weekly.plansReminder) : "")
     : "";
 
-  const title = pending.length ? "Zgłoszenia czekają na kontakt" : "Podsumowanie tygodnia";
+  const title = pending.length ? "Zgłoszenia czekają na kontakt" : weekly ? "Podsumowanie tygodnia" : AUDIT_TITLE;
   return emailLayout({
     title,
     preheader: [
       pending.length ? `${pending.length} bez potwierdzonego kontaktu` : "",
       weekly ? `ostatnie 7 dni – zgłoszenia: ${total}, potwierdzony kontakt: ${weekly.contacted}` : "",
+      offers.length ? `oferty do poprawienia: ${offers.length}` : "",
     ]
       .filter(Boolean)
       .join(" · "),
-    bodyHtml: heading1(title) + pendingHtml + weeklyHtml,
+    bodyHtml: heading1(title) + pendingHtml + weeklyHtml + (offers.length ? auditHtml(offers) : ""),
     footerHtml: `<div>${escapeHtml(REPORT_NOTE)}</div>`,
   });
 }
