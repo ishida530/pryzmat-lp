@@ -30,12 +30,17 @@ Plik do kontynuacji pracy w nowej sesji. Najpierw przeczytaj ten plik, potem dok
 - Preview pryzmat-hggan7s4j przetestowany 28.12.2026: strony 200, 404, 308, OG image 200, cron bez auth 401. Lokalny `next build` na Windows pada na OG image (`@vercel/og`, Invalid URL) — na Vercelu (Linux) działa.
 - Vercel → Team Settings → Data Preferences: „Improve models with my data” WYŁĄCZONE (28.12.2026, za zgodą właściciela).
 
+- 29.12.2026, main = 79e639c (merge 7ee0a8c zespołu „braki”, szczegóły w `docs/RAPORT-zespol-braki.md`): Vercel Web Analytics (włączone w projekcie przez CLI), ikony strony, plany ogólne sprawdzone 29.12 + przypomnienie mailowe po 90 dniach (`docs/PLANY-OGOLNE-aktualizacja.md`), opisy meta ofert, lastmod, revalidate 6 h, nagłówki bezpieczeństwa, ostre zdjęcia na /oferty. Sprawdzone na produkcji; PageSpeed mobile NIE zmierzony.
+
 ## W toku / następne kroki techniczne
+- Szablony maili: worktree `C:\pryzmat\wt-maile`, gałąź `zespol-maile` (od 79e639c). Po raporcie: przegląd, pokazać podgląd właścicielowi, merge, preview, produkcja.
+- Dysk C: był pełny 29.12.2026 (po skasowaniu `.next` w worktree ok. 385 MB wolnego). Przed buildem sprawdzić miejsce.
+- Worktree `C:\pryzmat\wt-braki` (zespol-braki) scalony. Przed usunięciem KAŻDEGO worktree najpierw odłączyć link: `cmd /c rmdir <worktree>\node_modules` (bez /s!), inaczej można skasować node_modules głównego repo.
+- ASARI: oferta Radosty ma w tytule 4,31 ha, w danych 7600 m² (do wyjaśnienia przez biuro).
 - Produkcja (main = 0850e35) wdrożona i sprawdzona 28.12.2026; po syncu sprawdzić jeszcze (strony 200, `curl -I /zespol` → X-Vercel-Cache HIT, robots.txt bez Host, oferty bez „pryzmatnieruchomosci”, PageSpeed mobile).
 - Migracja `db/migracja-retencja-12m.sql` WYKONANA 29.12.2026 w Neon Console (projekt morning-haze-20192856, gałąź main): domyślnie 12 mies., 2 zgłoszenia skrócone, najbliższe usunięcie 28.12.2027, nic nie zostało usunięte.
 - Worktree `C:\pryzmat\wt-seo` i `C:\pryzmat\wt-leady` (gałęzie zespol-seo, zespol-leady) są scalone — można usunąć (`git worktree remove`). Nie ruszać `C:/pryzmat/pryzmat-fix`.
-- Pozostałe z planu SEO (kroki 5+): daty lastmod w sitemap-oferty, favicon.png/apple-touch-icon (404), opisy meta ofert (T5), dłuższe odświeżanie ofert (T17).
-- Decyzja: karty na /oferty mają miniatury ASARI 180×120 (rozmyte) — zostawić czy `normal` (ostre, 80–300 KB/kartę).
+- Pozostałe z planu SEO: strony lokalne (K1), podstrony usług (K2), T10, T12, T16, K4, kontrast.
 - Do sprawdzenia: czy prowizja przy zarządzaniu najmem też „zwykle 3%” (dziś tak napisane na /zarzadzanie-najmem).
 
 ## Do zrobienia przez właściciela / biuro
