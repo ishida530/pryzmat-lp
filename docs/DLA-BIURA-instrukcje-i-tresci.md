@@ -28,6 +28,7 @@ Wszystko tutaj można zrobić bez programisty. Gotowe teksty są w szarych ramka
 3. [Paszport działki: jak o nim powiedzieć ludziom](#3-paszport-działki-jak-o-nim-powiedzieć-ludziom)
 4. [Telefon: jak obsłużyć zgłoszenie z maila](#4-telefon-jak-obsłużyć-zgłoszenie-z-maila)
 5. [Co biuro powinno przekazać programiście](#5-co-biuro-powinno-przekazać-programiście)
+6. [Skąd przychodzą klienci: linki, które to pokazują](#6-skąd-przychodzą-klienci-linki-które-to-pokazują)
 
 ---
 
@@ -67,8 +68,9 @@ Kategoria główna to najważniejsze ustawienie. Mówi Google, czym się zajmuje
 ### 1.3. Zmień stronę internetową
 
 1. W edycji profilu znajdź pole ze stroną internetową. Dziś jest tam **pryzmat.gratka.pl**.
-2. Usuń stary adres i wpisz dokładnie: **https://www.marzdom.pl**
-3. Zapisz.
+2. Usuń stary adres i wpisz dokładnie: **https://www.marzdom.pl/?utm_source=google&utm_medium=wizytowka**
+   (końcówka po znaku zapytania mówi nam, że klient przyszedł z wizytówki; strona wygląda tak samo)
+3. Zapisz. Jeśli Google nie przyjmie końcówki, wpisz samo https://www.marzdom.pl.
 
 ### 1.4. Ustaw godziny otwarcia
 
@@ -145,7 +147,7 @@ Posty dodaje się w panelu profilu (opcja w rodzaju „Dodaj aktualność” alb
 
 Google czasem odrzuca posty z numerem telefonu w treści. Dlatego numeru nie ma w tekście. Pod postem wybierz przycisk **„Zadzwoń”** albo **„Więcej informacji”** z linkiem do strony.
 
-**Post 1: Paszport działki** (przycisk „Więcej informacji”, link: https://www.marzdom.pl/dzialki/sprawdz)
+**Post 1: Paszport działki** (przycisk „Więcej informacji”, link: https://www.marzdom.pl/dzialki/sprawdz?utm_source=google&utm_medium=wizytowka)
 
 ```
 Masz działkę w okolicach Barczewa lub Olsztyna? Sprawdź ją za darmo na naszej stronie. Wpisz miejscowość i numer działki, a od razu zobaczysz jej granice, powierzchnię i to, czy gmina ma już plan ogólny. Jeśli zechcesz, nasz pośrednik po krótkiej rozmowie przygotuje pełny paszport działki z orientacyjnym przedziałem ceny. Bez zobowiązań.
@@ -157,7 +159,7 @@ Masz działkę w okolicach Barczewa lub Olsztyna? Sprawdź ją za darmo na nasze
 Planujesz sprzedać mieszkanie, dom albo działkę w Barczewie, Olsztynie lub okolicy? Jesteśmy rodzinnym biurem z Barczewka. Zajmiemy się wszystkim: od analizy cen i przygotowania oferty po umowę u notariusza. Pomożemy też skompletować dokumenty. Prowizję ustalamy indywidualnie. Zadzwoń, porozmawiajmy o Twojej nieruchomości.
 ```
 
-**Post 3: Wynajem i zarządzanie najmem** (przycisk „Więcej informacji”, link: https://www.marzdom.pl/zarzadzanie-najmem)
+**Post 3: Wynajem i zarządzanie najmem** (przycisk „Więcej informacji”, link: https://www.marzdom.pl/zarzadzanie-najmem?utm_source=google&utm_medium=wizytowka)
 
 ```
 Masz mieszkanie na wynajem, ale brakuje Ci czasu na najemców? Znajdziemy i sprawdzimy najemcę, przygotujemy umowę, która chroni właściciela. Możemy też zająć się całym najmem: płatnościami, awariami i naprawami, a co miesiąc dostaniesz rozliczenie. Działamy w Olsztynie, Barczewie i okolicy.
@@ -265,7 +267,7 @@ Od 27 maja 2026 r. w gminie Barczewo obowiązuje plan ogólny. Wiele osób pyta 
 
 Na naszej stronie można za darmo sprawdzić swoją działkę: wpisuje się miejscowość i numer działki, a od razu widać granice, powierzchnię i informację o planie ogólnym gminy. Kto chce, może potem porozmawiać z naszym pośrednikiem. Po krótkiej rozmowie przygotujemy pełny paszport działki z orientacyjnym przedziałem ceny. Bez zobowiązań.
 
-Link: www.marzdom.pl/dzialki/sprawdz
+Link: https://www.marzdom.pl/dzialki/sprawdz?utm_source=facebook&utm_medium=grupa
 Telefon: 503 397 360
 
 Wynik ma charakter informacyjny. Wiążące informacje wydaje urząd gminy.
@@ -280,7 +282,7 @@ Właściciele działek pytają nas o plany ogólne. Według zestawienia serwisu 
 
 Na naszej stronie można za darmo sprawdzić swoją działkę: granice, powierzchnię i informację o planie ogólnym. Jeśli zechcesz, po krótkiej rozmowie nasz pośrednik przygotuje pełny paszport działki z orientacyjnym przedziałem ceny.
 
-Link: www.marzdom.pl/dzialki/sprawdz
+Link: https://www.marzdom.pl/dzialki/sprawdz?utm_source=facebook&utm_medium=grupa
 Telefon: 503 397 360
 
 Wynik ma charakter informacyjny. Wiążące informacje wydaje urząd gminy.
@@ -295,7 +297,7 @@ W tym roku weszły w życie plany ogólne: w Olsztynie od 3 lipca 2026 r., a w g
 
 Pełny paszport działki z orientacyjnym przedziałem ceny przygotujemy po krótkiej rozmowie. Bez zobowiązań.
 
-Link: www.marzdom.pl/dzialki/sprawdz
+Link: https://www.marzdom.pl/dzialki/sprawdz?utm_source=facebook&utm_medium=grupa
 Telefon: 503 397 360
 
 Wynik ma charakter informacyjny. Wiążące informacje wydaje urząd gminy.
@@ -303,7 +305,11 @@ Wynik ma charakter informacyjny. Wiążące informacje wydaje urząd gminy.
 
 ### 3.4. Tekst ulotki A5
 
-Ulotkę można zanieść do sklepów, urzędu, parafii (jeśli pozwolą) albo zostawić u sąsiadów działek z naszej oferty. Na ulotce warto dodać kod QR prowadzący do www.marzdom.pl/dzialki/sprawdz (zrobi go programista albo drukarnia).
+Ulotkę można zanieść do sklepów, urzędu, parafii (jeśli pozwolą) albo zostawić u sąsiadów działek z naszej oferty. Na ulotce warto dodać kod QR (zrobi go programista albo drukarnia). Kod ma prowadzić dokładnie pod ten adres:
+
+`https://www.marzdom.pl/dzialki/sprawdz?utm_source=ulotka&utm_medium=qr`
+
+W tekście ulotki zostaje krótki adres, bo ludzie wpisują go ręcznie. Przed drukiem zeskanuj kod telefonem i sprawdź, czy strona się otwiera.
 
 ```
 MASZ DZIAŁKĘ KOŁO BARCZEWA LUB OLSZTYNA?
@@ -351,7 +357,7 @@ W 2026 r. plany ogólne zaczęły obowiązywać m.in. w Barczewie, Olsztynie, Dy
 
 Jeśli zechcesz, po krótkiej rozmowie nasz pośrednik przygotuje pełny paszport działki z orientacyjnym przedziałem ceny. Bez zobowiązań.
 
-Sprawdź: www.marzdom.pl/dzialki/sprawdz
+Sprawdź: https://www.marzdom.pl/dzialki/sprawdz?utm_source=facebook&utm_medium=profil
 Telefon: 503 397 360
 
 Wynik ma charakter informacyjny. Wiążące informacje wydaje urząd gminy.
@@ -385,7 +391,7 @@ Temat maila zaczyna się od oznaczenia w nawiasie, na przykład:
 
 1. **„Zadzwoń teraz”**: telefon sam wybierze numer klienta.
 2. **„Odpisz SMS-em”**: otworzy się SMS z gotowym tekstem. **Przeczytaj go przed wysłaniem** i popraw, jeśli trzeba (na przykład godzinę). Potem wyślij.
-3. **„✓ Kontakt nawiązany”**: kliknij **po** rozmowie albo po wysłaniu SMS-a. Otworzy się strona z zielonym przyciskiem „✓ Kontakt nawiązany”. **Kliknij go też.** Dopiero wtedy kontakt się zapisze. Dzięki temu wiemy, jak szybko odpowiadamy klientom.
+3. **„✓ Kontakt nawiązany”**: kliknij **po** rozmowie albo po wysłaniu SMS-a. Otworzy się strona z zielonym przyciskiem „✓ Kontakt nawiązany”. **Kliknij go też.** Dopiero wtedy kontakt się zapisze. Dzięki temu wiemy, jak szybko odpowiadamy klientom. Potem pojawią się cztery przyciski z wynikiem (patrz niżej).
 
 W mailu jest też część „Dopytaj w rozmowie”. To kilka pytań, które warto zadać klientowi.
 
@@ -396,7 +402,29 @@ W mailu jest też część „Dopytaj w rozmowie”. To kilka pytań, które war
 3. Naciśnij **„Zadzwoń teraz”**.
 4. Jeśli klient nie odbiera, naciśnij **„Odpisz SMS-em”**, przeczytaj tekst i wyślij.
 5. Naciśnij **„✓ Kontakt nawiązany”**, a potem zielony przycisk na stronie.
-6. Wpisz w ASARI, czym skończyła się rozmowa (spotkanie, umowa albo nic).
+6. Wpisz w ASARI, czym skończyła się rozmowa (spotkanie, umowa albo nic) i skąd klient o nas wie.
+
+### Zapytaj: „A skąd Pan/Pani o nas wie?”
+
+W mailu jest wiersz **„Skąd trafił”**, na przykład „Facebook – grupa”. Strona nie zawsze to wie. Wtedy jest tam „nieustalone (zapytaj w rozmowie)”.
+
+- Zapytaj pod koniec rozmowy, zwyczajnie: **„A skąd Pan/Pani o nas wie?”**
+- Pytaj każdego, także tych, którzy sami zadzwonili. O nich strona nic nie wie.
+- Odpowiedź wpisz w ASARI w notatce klienta, zawsze tak samo, na przykład: `Źródło: Facebook grupa`, `Źródło: Google`, `Źródło: ulotka`, `Źródło: polecenie – [od kogo]`, `Źródło: portal`, `Źródło: tablica przy działce`.
+- Jeśli klient mówi co innego niż mail, wpisz to, co mówi klient.
+
+### Zaznacz wynik
+
+Otwórz ten sam mail i ten sam link „✓ Kontakt nawiązany”. Można to zrobić od razu albo za kilka dni.
+
+| Przycisk | Kiedy |
+|---|---|
+| **Spotkanie** | umówione albo już było |
+| **Umowa** | klient **podpisał** umowę z biurem. Strona zapyta drugi raz, bo wtedy dane z tego zgłoszenia nie usuną się same po 12 miesiącach |
+| **Nic z tego** | rozmowa była, ale klient nie jest zainteresowany |
+| **Nieaktualne** | sprawa już załatwiona gdzie indziej, zły numer itp. |
+
+Pomyłka? Otwórz link jeszcze raz i wybierz inny przycisk albo „Cofnij wynik”.
 
 ### Jak ustawić, żeby te maile nie ginęły
 
@@ -442,3 +470,44 @@ Bez tych materiałów programista nie zrobi kolejnych kroków. Nie może zmyśla
 | **Kto obsługuje WhatsApp** na numerze 503 397 360 | Wiadomości z WhatsApp nie tworzą karty zgłoszenia. Trzeba ustalić, kto na nie odpowiada i jak wpisuje je do ASARI. | Imię osoby i informacja, czy jest WhatsApp Business. |
 
 Materiały najlepiej wysyłać mailem albo przez dysk Google, w jednym folderze, z krótkim opisem.
+
+---
+
+## 6. Skąd przychodzą klienci: linki, które to pokazują
+
+W poniedziałkowym mailu jest część „Skąd przyszli klienci”. Żeby strona umiała odróżnić grupę na Facebooku od wizytówki Google, link musi mieć odpowiednią końcówkę. W gotowych tekstach w tym dokumencie końcówki już są. **Kopiuj linki w całości.**
+
+| Gdzie wklejasz | Końcówka dopisana do adresu strony |
+|---|---|
+| post w **grupie** na Facebooku | `?utm_source=facebook&utm_medium=grupa` |
+| post na **profilu** biura na Facebooku | `?utm_source=facebook&utm_medium=profil` |
+| **wizytówka Google** (pole strony i posty) | `?utm_source=google&utm_medium=wizytowka` |
+| **kod QR** na ulotce | `?utm_source=ulotka&utm_medium=qr` |
+
+Jeśli w adresie jest już znak zapytania, usuń wszystko od niego do końca i dopiero wtedy dopisz końcówkę.
+
+### 6.1. Jak wrzucić ofertę na Facebooka (najprościej)
+
+Raz, na początku: otwórz **www.marzdom.pl/oferty#biuro** i dodaj tę stronę do zakładek (na telefonie: do ekranu początkowego albo ulubionych) pod nazwą „Oferty na FB”.
+
+Potem za każdym razem:
+
+1. Otwórz zakładkę „Oferty na FB”.
+2. Kliknij ofertę, a na jej stronie **„Udostępnij ofertę”** (pod ceną).
+3. Wybierz **„Biuro: kopiuj wpis do grupy FB”** albo **„Biuro: kopiuj wpis na profil FB”**.
+4. Na Facebooku zacznij nowy post i wklej. Wklei się tytuł, miejscowość, cena i dobry link. Dopisz od siebie jedno lub dwa zdania.
+
+Nie widzisz przycisków „Biuro: …”? Strona została otwarta nie z zakładki albo odświeżona. Otwórz zakładkę jeszcze raz.
+
+**Bez zakładki** też się da. Wzór linku do oferty w grupie:
+`https://www.marzdom.pl/oferty/ADRES-OFERTY?utm_source=facebook&utm_medium=grupa`
+
+**Uwaga:** zwykłe „Kopiuj link”, „Facebook” i „WhatsApp” z tego samego menu są dla klientów. Kto wejdzie z takiego linku, będzie policzony jako „Udostępnienie oferty”, a nie jako post biura.
+
+Przy ofertach sprzedanych i nieaktualnych przycisku „Udostępnij” nie ma.
+
+### 6.2. Czego te liczby nie pokazują
+
+- Kto przepisał numer z ulotki albo z tablicy i zadzwonił, nie jest widoczny. Dlatego pytamy w rozmowie.
+- „Nieustalone” nie znaczy „wpisał adres ręcznie”. Znaczy tylko, że strona nie wie.
+- Kilka zgłoszeń w tygodniu to za mało, żeby coś przesądzać. Patrzymy na cały miesiąc albo kwartał.

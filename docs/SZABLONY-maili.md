@@ -12,7 +12,7 @@ Podgląd wszystkich: otwórz `docs/podglad-maili/index.html` w przeglądarce (da
 Wspólny wygląd (nagłówek, stopka, przyciski, tabele, kolory): `lib/email/layout.ts`. Dane firmy: `COMPANY` w `lib/constants.ts`.
 
 ## Po każdej zmianie
-`npx tsx scripts/podglad-maili.ts` odświeża podglądy i uruchamia testy (wstrzykiwanie HTML, numery telefonów, rozmiar poniżej 100 KB). Niczego nie wysyła.
+`npx tsx scripts/podglad-maili.ts` odświeża podglądy i uruchamia testy (wstrzykiwanie HTML, numery telefonów, rozmiar poniżej 100 KB). Niczego nie wysyła. Źródła wejść, wynik zgłoszenia i raport: `npx tsx scripts/test-zrodla.ts`.
 
 ## Zasady
 - Dane od ludzi i z rejestrów zawsze przez `escapeHtml`, adresy przez `link` / `buttons` (`safeHref`). Parametry `...Html` przyjmują gotowy HTML.
