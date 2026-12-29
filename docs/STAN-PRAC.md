@@ -33,6 +33,9 @@ Plik do kontynuacji pracy w nowej sesji. Najpierw przeczytaj ten plik, potem dok
 - 29.12.2026, main = 79e639c (merge 7ee0a8c zespołu „braki”, szczegóły w `docs/RAPORT-zespol-braki.md`): Vercel Web Analytics (włączone w projekcie przez CLI), ikony strony, plany ogólne sprawdzone 29.12 + przypomnienie mailowe po 90 dniach (`docs/PLANY-OGOLNE-aktualizacja.md`), opisy meta ofert, lastmod, revalidate 6 h, nagłówki bezpieczeństwa, ostre zdjęcia na /oferty. Sprawdzone na produkcji; PageSpeed mobile NIE zmierzony.
 
 ## W toku / następne kroki techniczne
+- Źródła klientów, wynik zgłoszenia i „Udostępnij ofertę” wdrożone 29.12.2026 (main = 6000eed), opis i lista testów na telefonach: `docs/ZRODLA-klientow.md`. Niesprawdzone: prawdziwe telefony, podgląd linku na FB/WhatsApp, czy FB zachowuje utm, pełna ścieżka zgłoszenia z kanałem i wynikiem na produkcji.
+- Projekt telefonu (NIEWDROŻONY, czeka na decyzję): `docs/makiety/makieta-telefon.html`. Bez pływającego dymka; panel pod numerem w nagłówku od 768 px, po godzinach „Zamów rozmowę” na telefonie. Pliki: Navbar, nowy PhonePanel, MobileContactBar, lib/office-hours.ts, ContactPageForm (temat=rozmowa). Przy okazji: nagłówek nie mieści się przy 1024 px, kontrast napisu WhatsApp.
+- Testowe zgłoszenia (3) usunięte z bazy 29.12.2026.
 - Źródła wejść, wynik zgłoszenia i „Udostępnij ofertę”: gałąź `zespol-zrodla`, opis i lista testów na podglądzie w `docs/ZRODLA-klientow.md`.
 - Szablony maili wdrożone 29.12.2026 (main = b5905c4): `lib/email/layout.ts`, `lib/leads/client-emails.ts`, opis w `docs/SZABLONY-maili.md`, podgląd `docs/podglad-maili/index.html`. DO ZROBIENIA: test w prawdziwym Gmailu/Outlooku (jedno zgłoszenie ze strony); decyzja o limicie potwierdzeń na ten sam adres e-mail. Worktree `C:\pryzmat\wt-maile` scalony.
 - Dysk C: był pełny 29.12.2026 (po skasowaniu `.next` w worktree ok. 385 MB wolnego). Przed buildem sprawdzić miejsce.
