@@ -70,3 +70,21 @@ export function cleanListingText(text: string | null | undefined): string {
   if (!text) return "";
   return replaceOldDomains(stripAgencyFooter(text));
 }
+
+/** HTML z ASARI → tekst z zachowanym układem: linie, akapity (pusta linia) i punkty list („• ”). */
+export function stripHtml(html: string): string {
+  return html
+    .replace(/\s+/g, " ")
+    .replace(/<li[^>]*>/gi, "\n• ")
+    .replace(/<br\s*\/?>|<\/(?:p|div|li|ul|ol|h[1-6]|tr)>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/[ \t]+/g, " ")
+    .replace(/ ?\n ?/g, "\n")
+    .replace(/\n+(?=• )/g, "\n") // punkty jednej listy bez pustych linii
+    .replace(/\n{3,}/g, "\n\n") // pusta linia = nowy akapit (lib/listing-layout.ts)
+    .trim();
+}

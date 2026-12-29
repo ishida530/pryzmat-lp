@@ -23,6 +23,7 @@ import { getAllPosts } from "@/lib/blog";
 import { ImageGallery } from "@/components/sections/ImageGallery";
 import { ListingMap } from "@/components/sections/ListingMap";
 import { AgentCard } from "@/components/sections/AgentCard";
+import { OfferDescription } from "@/components/sections/OfferDescription";
 import { ShareOffer } from "@/components/sections/ShareOffer";
 import { canShare, offerShareText } from "@/lib/share";
 
@@ -409,9 +410,7 @@ async function ListingDetailContent({ offer }: { offer: Listing }) {
               {offer.description && (
                 <div>
                   <h2 className="text-xl font-bold text-brand-navy mb-3">Opis</h2>
-                  <p className="text-gray-600 leading-relaxed whitespace-pre-line">
-                    {offer.description}
-                  </p>
+                  <OfferDescription text={offer.description} />
                 </div>
               )}
             </div>

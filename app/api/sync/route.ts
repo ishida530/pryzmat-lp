@@ -86,7 +86,12 @@ async function runSync(full = false) {
   const asariIds = new Set(refs.map(r => r.id));
 
   // 2. Co mamy w DB?
-  const existing = await sql`select id, asari_last_updated from listings`.catch((err: unknown) => {
+  // `flat`: opis z dawnego importu, który gubił podział na linie — pobierz jeszcze raz (naprawia się samo).
+  const existing = await sql`
+    select id, asari_last_updated,
+           (length(description) > 200 and position(chr(10) in description) = 0) as flat
+    from listings
+  `.catch((err: unknown) => {
     throw new Error(`DB read error: ${errMsg(err)}`);
   });
 
@@ -94,9 +99,11 @@ async function runSync(full = false) {
     existing.map(r => [r.id as number, r.asari_last_updated as string])
   );
 
+  const flatIds = new Set(existing.filter(r => r.flat).map(r => r.id as number));
+
   // 3. Kategoryzacja
   const toFetch = refs.filter(r => {
-    if (full) return true;
+    if (full || flatIds.has(r.id)) return true;
     const cached = dbMap.get(r.id);
     return cached === undefined || cached !== r.lastUpdated;
   });

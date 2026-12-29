@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import type { Offer } from "@/components/sections/OffersClient";
-import { cleanListingText, replaceOldDomains } from "./listing-text";
+import { cleanListingText, replaceOldDomains, stripHtml } from "./listing-text";
 
 const BASE_URL = "https://api.asari.pro/site";
 
@@ -181,24 +181,9 @@ export function asariThumbnailUrl(imageId: number): string {
 
 // Koniec akapitu, punktu listy i <br> to nowa linia — strona oferty wyświetla ją (whitespace-pre-line).
 // Bez tego sąsiednie linie sklejały się w jedno słowo ("35 m szerokość75 m długość").
-export function stripHtml(html: string): string {
-  return html
-    .replace(/\s+/g, " ")
-    .replace(/<li[^>]*>/gi, "\n• ")
-    .replace(/<br\s*\/?>|<\/(?:p|div|li|ul|ol|h[1-6]|tr)>/gi, "\n")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/[ \t]+/g, " ")
-    .replace(/ ?\n ?/g, "\n")
-    .replace(/\n{2,}/g, "\n")
-    .trim();
-}
 
 // Czyszczenie tekstów (stara domena, stopka biura) — wspólne z odczytem w lib/db.ts.
-export { replaceOldDomains, cleanListingText } from "./listing-text";
+export { replaceOldDomains, cleanListingText, stripHtml } from "./listing-text";
 
 // ---------------------------------------------------------------------------
 // Slug helpers
