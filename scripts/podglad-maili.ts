@@ -16,7 +16,7 @@ process.env.NEXT_PUBLIC_SITE_URL = "https://www.marzdom.pl";
 async function main() {
   const { cardHtml, cardSubject, cardText } = await import("@/lib/leads/emails");
   const { contactConfirmation, greetingName, parcelConfirmation } = await import("@/lib/leads/client-emails");
-  const { reportHtml, reportSubject, reportText } = await import("@/lib/leads/report");
+  const { channelStats, reportHtml, reportSubject, reportText } = await import("@/lib/leads/report");
   const { scoreLead, scoreParcelLead } = await import("@/lib/leads/rules");
   const { smsDraft } = await import("@/lib/leads/sms");
   const { buildMiniResult, paszportSection } = await import("@/lib/geo/paszport");
@@ -48,10 +48,10 @@ async function main() {
   const failed = buildMiniResult("Purda", { status: "error", parcel: null }, null);
   const parcelPayload = {
     imie: "Anna Testowa", telefon: "500 000 000", email: "anna@example.com", gmina: "Barczewo", lokalizacja: "Testowo 123/4",
-    plan: "chce sprzedać (do 12 mies.)", uwagi: "Dojazd drogą gruntową", zgodaMarketing: "tak", dzialkaId: "000000_0.0000.123/4", source: "paszport",
+    plan: "chce sprzedać (do 12 mies.)", uwagi: "Dojazd drogą gruntową", zgodaMarketing: "tak", dzialkaId: "000000_0.0000.123/4", source: "paszport", kanal: "facebook-grupa",
   };
   const spamPayload = { imie: "Test Spamowy", telefon: "500 000 000", email: "spam@example.com", szukasz: "inne", wiadomosc: "Oferujemy pozycjonowanie SEO https://example.com", source: "contact_section" };
-  const warmPayload = { imie: "Jan Testowy", telefon: "600 000 000", ofertaId: "0", szukasz: "kupno", wiadomosc: "Proszę o kontakt.", source: "contact_page" };
+  const warmPayload = { imie: "Jan Testowy", telefon: "600 000 000", ofertaId: "0", szukasz: "kupno", wiadomosc: "Proszę o kontakt.", source: "contact_page", kanal: "udostepnienie-whatsapp" };
 
   const pending = [
     { id: "00000000-0000-0000-0000-000000000001", created_at: "2026-12-28T08:10:00Z", priority: "goracy" as const, name: "Anna Testowa", phone: "500 000 000", intent: "sprzedaz" as const, intent_label: null, property_type: "działka" },
@@ -62,6 +62,21 @@ async function main() {
     contacted: 7,
     medianReactionMin: 95,
     clicks: { tel: 12, whatsapp: 5, formularz: 10 },
+    channels: channelStats(
+      [
+        { kanal: "facebook-grupa", priority: "goracy", n: 2 },
+        { kanal: "facebook-grupa", priority: "cieply", n: 1 },
+        { kanal: "google-wyszukiwarka", priority: "cieply", n: 2 },
+        { kanal: "google-wyszukiwarka", priority: "zimny", n: 1 },
+        { kanal: null, priority: "zimny", n: 3 },
+      ],
+      [
+        { type: "tel", source: "google-wyszukiwarka", n: 7 },
+        { type: "whatsapp", source: "facebook-grupa", n: 5 },
+        { type: "tel", source: "udostepnienie-whatsapp", n: 2 },
+        { type: "tel", source: "direct", n: 3 },
+      ]
+    ),
     plansReminder: generalPlansReminder(new Date("2027-06-01T00:00:00Z")),
   };
 

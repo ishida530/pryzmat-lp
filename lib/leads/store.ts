@@ -1,8 +1,9 @@
 import { sql } from "@/lib/neon";
+import { isOutcome, type Outcome } from "./outcome";
 import type { LeadCard } from "./rules";
 
-// Zapis zgłoszeń w tabeli `leads` (db/schema.sql). Żadna funkcja nie rzuca — awaria bazy
-// nie może zgubić zgłoszenia, które i tak idzie mailem i do ASARI.
+// Zapis zgłoszeń w tabeli `leads` (db/schema.sql). Funkcje używane przy przyjęciu zgłoszenia nie rzucają —
+// awaria bazy nie może zgubić zgłoszenia, które i tak idzie mailem i do ASARI.
 // Retencja: 12 miesięcy od zgłoszenia (delete_after), tak jak w /rodo i /polityka-prywatnosci.
 
 export async function insertLead(lead: {
@@ -63,6 +64,20 @@ export async function markContacted(id: string): Promise<"ok" | "already" | "mis
   if (rows.length > 0) return "ok";
   const exists = await sql`select 1 from leads where id = ${id}`;
   return exists.length > 0 ? "already" : "missing";
+}
+
+export async function leadState(id: string): Promise<{ contacted: boolean; outcome: Outcome | null } | null> {
+  const rows = (await sql`
+    select contacted_at is not null as contacted, outcome from leads where id = ${id}
+  `) as { contacted: boolean; outcome: string | null }[];
+  if (!rows.length) return null;
+  return { contacted: rows[0].contacted, outcome: isOutcome(rows[0].outcome) ? rows[0].outcome : null };
+}
+
+// Wynik można zmieniać i cofać (null); contacted_at zostaje bez zmian.
+export async function setOutcome(id: string, outcome: Outcome | null): Promise<boolean> {
+  const rows = await sql`update leads set outcome = ${outcome} where id = ${id} returning id`;
+  return rows.length > 0;
 }
 
 // Retencja (wołane codziennie z /api/cron/zgloszenia): usuwa zgłoszenia po delete_after,

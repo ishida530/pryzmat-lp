@@ -98,7 +98,7 @@ create table if not exists contact_events (
   id          bigserial   primary key,
   type        text        not null,   -- 'tel' | 'whatsapp' | 'formularz'
   path        text        not null default '',
-  source      text        not null default '',   -- utm_source, domena odsyłająca albo 'direct'
+  source      text        not null default '',   -- tel/whatsapp: kod kanału z lib/traffic-source.ts; formularz: nazwa formularza
   created_at  timestamptz not null default now()
 );
 create index if not exists contact_events_created_at_idx on contact_events (created_at desc);
@@ -122,7 +122,7 @@ create table if not exists leads (
   mail_sent          boolean     not null default false,
   ip_hash            text        not null default '',          -- do limitu zgłoszeń, bez surowego IP
   contacted_at       timestamptz,
-  outcome            text,                                     -- spotkanie | umowa | brak | nieaktualne
+  outcome            text,                                     -- spotkanie | umowa | brak | nieaktualne (lib/leads/outcome.ts)
   delete_after       date        not null default (now() + interval '12 months')::date
 );
 create index if not exists leads_created_at_idx on leads (created_at desc);

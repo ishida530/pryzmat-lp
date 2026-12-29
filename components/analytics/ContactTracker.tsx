@@ -2,39 +2,26 @@
 
 import { useEffect } from "react";
 import { trackEvent } from "@/lib/analytics";
-
-const SOURCE_KEY = "marzdom_source";
-
-// Źródło pierwszego wejścia w tej sesji: utm_source, domena odsyłająca albo "direct".
-function currentSource(): string {
-  try {
-    const saved = sessionStorage.getItem(SOURCE_KEY);
-    if (saved) return saved;
-    const utm = new URLSearchParams(location.search).get("utm_source");
-    let source = utm || "direct";
-    if (!utm && document.referrer) {
-      const host = new URL(document.referrer).hostname.replace(/^www\./, "");
-      if (host && host !== location.hostname.replace(/^www\./, "")) source = host;
-    }
-    sessionStorage.setItem(SOURCE_KEY, source);
-    return source;
-  } catch {
-    return "";
-  }
-}
+import { entryChannel } from "@/lib/entry-channel";
+import { isOfficeWhatsApp } from "@/lib/share";
 
 export function sendContactEvent(type: "tel" | "whatsapp") {
-  const payload = JSON.stringify({ type, path: location.pathname, source: currentSource() });
+  const payload = JSON.stringify({ type, path: location.pathname, kanal: entryChannel() });
   // sendBeacon przeżywa przejście do aplikacji telefonu / WhatsAppa.
   if (!navigator.sendBeacon?.("/api/zdarzenie", payload)) {
     fetch("/api/zdarzenie", { method: "POST", body: payload, keepalive: true }).catch(() => {});
   }
 }
 
-// Jeden nasłuch na całą stronę: liczy każdy link tel: i wa.me, także te dodane w przyszłości.
+// Jeden nasłuch na całą stronę: liczy każdy link tel: i wa.me z numerem, także te dodane w przyszłości.
+// wa.me bez numeru to „Udostępnij ofertę”, a nie kontakt z biurem.
 export function ContactTracker() {
   useEffect(() => {
-    currentSource();
+    try {
+      sessionStorage.removeItem("marzdom_source"); // dawny zapis źródła; dziś źródło jest tylko w pamięci strony
+    } catch {
+      // pamięć przeglądarki zablokowana — nic do sprzątania
+    }
     const onClick = (event: MouseEvent) => {
       const link = (event.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
       if (!link) return;
@@ -43,7 +30,7 @@ export function ContactTracker() {
       if (href.startsWith("tel:")) {
         sendContactEvent("tel");
         trackEvent("Kliknięcie telefonu", { sciezka: location.pathname });
-      } else if (/^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(href)) {
+      } else if (isOfficeWhatsApp(href)) {
         sendContactEvent("whatsapp");
         trackEvent("Kliknięcie WhatsApp", { sciezka: location.pathname });
       }

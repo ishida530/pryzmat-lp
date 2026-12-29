@@ -14,6 +14,7 @@ import {
   section,
   textFooter,
 } from "@/lib/email/layout";
+import { CHANNEL_LABEL, UNKNOWN_CHANNEL, normalizeChannel } from "@/lib/traffic-source";
 import { escapeHtml } from "./escape";
 import { INTENT_LABEL, PRIORITY_DEADLINE, PRIORITY_LABEL, type LeadCard, type Priority } from "./rules";
 
@@ -61,9 +62,16 @@ export function cardSubject(card: LeadCard, name: string, phone: string): string
   return `[${PRIORITY_LABEL[card.priority]}] ${what} – ${name}, ${phone}`;
 }
 
+// Źródło wejścia (payload.kanal) ma własny wiersz na karcie, więc nie powtarza się w „Treści zgłoszenia”.
+const channelLine = (payload: Record<string, string>) => {
+  const channel = normalizeChannel(payload.kanal);
+  return `Skąd trafił: ${channel === UNKNOWN_CHANNEL ? "nieustalone (zapytaj w rozmowie)" : CHANNEL_LABEL[channel]}`;
+};
+const formEntries = (payload: Record<string, string>) => Object.entries(payload).filter(([k, v]) => k !== "kanal" && v);
+
 const SMS_TITLE = "Szkic SMS (sprawdź przed wysłaniem)";
 const footerNote = (now: Date) =>
-  `Formularz na ${SITE_LABEL} · ${now.toLocaleString("pl-PL", { timeZone: "Europe/Warsaw" })}. Kliknij „Kontakt nawiązany” po pierwszym kontakcie z klientem (rozmowa albo wysłany SMS) — tak mierzymy czas reakcji.`;
+  `Formularz na ${SITE_LABEL} · ${now.toLocaleString("pl-PL", { timeZone: "Europe/Warsaw" })}. Kliknij „Kontakt nawiązany” po pierwszym kontakcie z klientem (rozmowa albo wysłany SMS) — tak mierzymy czas reakcji. Pod tym samym linkiem zaznaczysz potem wynik (spotkanie, umowa, nic z tego, nieaktualne).`;
 
 const bannerTitle = (card: LeadCard) =>
   [PRIORITY_LABEL[card.priority], card.intentLabel ?? INTENT_LABEL[card.intent], card.propertyType].filter(Boolean).join(" · ");
@@ -81,6 +89,7 @@ export function cardText(
     `${bannerTitle(card)}: ${PRIORITY_DEADLINE[card.priority]}`,
     [payload.imie || "(bez imienia)", payload.telefon, payload.email].filter(Boolean).join(" · "),
     `Powody: ${card.reasons.join("; ")}`,
+    channelLine(payload),
     ...(card.offer
       ? [`Oferta: ${card.offer.title} (${priceLabel(card.offer.price)}, ${card.offer.location}) ${COMPANY.website}/oferty/${card.offer.slug}`]
       : []),
@@ -91,9 +100,7 @@ export function cardText(
     ...(extra ? ["", extra.text] : []),
     ...block(
       "TREŚĆ ZGŁOSZENIA",
-      Object.entries(payload)
-        .filter(([, v]) => v)
-        .map(([k, v]) => `${FIELD_LABELS[k] ?? k}: ${v}`)
+      formEntries(payload).map(([k, v]) => `${FIELD_LABELS[k] ?? k}: ${v}`)
     ),
     "",
     footerNote(now),
@@ -135,6 +142,7 @@ export function cardHtml(
         "margin:0 0 6px;word-break:break-word;"
       ),
       paragraph(`Powody: ${escapeHtml(card.reasons.join("; "))}`, `margin:0;font-size:15px;color:${COLOR.muted};`),
+      paragraph(escapeHtml(channelLine(payload)), `margin:4px 0 0;font-size:15px;color:${COLOR.muted};`),
       offer,
       // Bez rozpoznanego numeru przyciski tel:/sms: znikają — numer w oryginalnym zapisie jest wyżej i niżej.
       buttons([
@@ -147,7 +155,7 @@ export function cardHtml(
       extra ? extra.html : "",
       section(
         "Treść zgłoszenia",
-        dataTable(Object.entries(payload).map(([k, v]) => ({ label: FIELD_LABELS[k] ?? k, valueHtml: escapeMultiline(v) })))
+        dataTable(formEntries(payload).map(([k, v]) => ({ label: FIELD_LABELS[k] ?? k, valueHtml: escapeMultiline(v) })))
       ),
     ].join("\n"),
     footerHtml: `<div>${escapeHtml(footerNote(now))}</div>`,

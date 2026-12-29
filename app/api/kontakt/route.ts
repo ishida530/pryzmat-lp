@@ -13,6 +13,7 @@ import { hashIp, signLeadId } from "@/lib/leads/token";
 import { insertLead, recentLeadsFromIp, updateLeadDelivery } from "@/lib/leads/store";
 import { smtpFrom, smtpTransport } from "@/lib/leads/mailer";
 import { FIELD_LABELS, cardHtml, cardSubject, cardText } from "@/lib/leads/emails";
+import { normalizeChannel } from "@/lib/traffic-source";
 import { contactConfirmation } from "@/lib/leads/client-emails";
 
 // Formularze kontaktowe → karta zgłoszenia (docs/SPEC-paszport-dzialki-i-agent-zgloszen.md §1).
@@ -62,6 +63,9 @@ export async function POST(request: NextRequest) {
     if (!payload.imie || !payload.telefon) {
       return NextResponse.json({ error: "Brakuje wymaganych pól." }, { status: 400 });
     }
+
+    // Źródło wejścia tylko z zamkniętej listy; śmieci i brak = „nieustalone”, zgłoszenie idzie dalej.
+    payload.kanal = normalizeChannel(raw.kanal);
 
     // Jeden poprawny adres. Nodemailer rozbija listę „a@x.pl, b@y.pl” na wielu odbiorców, więc bez tego
     // formularz pozwalałby rozsyłać potwierdzenia obcym. Zły adres zostaje w karcie, ale nic na niego nie idzie.

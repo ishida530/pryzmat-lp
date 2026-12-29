@@ -9,6 +9,7 @@ import { COMPANY } from "@/lib/constants";
 import { GMINY, MINI_DISCLAIMER } from "@/lib/geo/plany-ogolne";
 import { parcelMissingNote, parcelNextStep, type MiniResult } from "@/lib/geo/paszport";
 import { trackEvent } from "@/lib/analytics";
+import { entryChannel } from "@/lib/entry-channel";
 
 const inputClass =
   "w-full border border-gray-200 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-transparent placeholder-gray-400 transition bg-white";
@@ -152,7 +153,7 @@ export function ParcelCheckForm() {
       const res = await fetch("/api/dzialka", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, elapsedMs: Date.now() - mountedAt.current }),
+        body: JSON.stringify({ ...data, kanal: entryChannel(), elapsedMs: Date.now() - mountedAt.current }),
       });
       const body = await res.json().catch(() => ({}));
       if (res.ok) {
