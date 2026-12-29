@@ -18,6 +18,7 @@ import {
 import { COMPANY } from "@/lib/constants";
 import { getAllListings, getListingBySlug, getSimilarListings, type Listing } from "@/lib/db";
 import { asariImageUrl } from "@/lib/asari";
+import { photoLabel } from "@/lib/photo-kinds";
 import { plotParams } from "@/lib/plot-params";
 import { PlotParams } from "@/components/sections/PlotParams";
 import { offerAreas, offerMetaDescription, showPriceM2 } from "@/lib/offer-seo";
@@ -113,9 +114,10 @@ function listingSchema(offer: Listing) {
   const { building, lot } = offerAreas(offer);
   const itemType = ITEM_TYPE[offer.type] ?? "Place";
   const isAccommodation = itemType !== "Place";
-  // Do 10 zdjęć (G2); pierwsze = imageUrl z bazy.
-  const images = offer.allPhotoIds.length
-    ? offer.allPhotoIds.slice(0, 10).map(asariImageUrl)
+  // Do 10 zdjęć (G2), bez wizualizacji i planów — w danych dla Google nie ma gdzie ich podpisać.
+  const photos = offer.allPhotoIds.filter((id) => !photoLabel(id));
+  const images = photos.length
+    ? photos.slice(0, 10).map(asariImageUrl)
     : offer.imageUrl
     ? [offer.imageUrl]
     : [];
@@ -288,7 +290,7 @@ async function ListingDetailContent({ offer }: { offer: Listing }) {
           <div className="lg:col-span-2">
 
             {/* Gallery */}
-            <ImageGallery photoIds={offer.allPhotoIds} alt={offer.title} />
+            <ImageGallery photoIds={offer.allPhotoIds} alt={`${offer.type}, ${offer.location}`} />
 
             {/* Title, price, metrics, description */}
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8 mb-8">

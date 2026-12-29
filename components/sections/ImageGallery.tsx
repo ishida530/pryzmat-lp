@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { photoLabel } from "@/lib/photo-kinds";
 import { ChevronLeft, ChevronRight, Home } from "lucide-react";
 
 const normalUrl  = (id: number) => `https://img.asariweb.pl/normal/${id}`;
@@ -24,6 +25,7 @@ export function ImageGallery({ photoIds, alt }: Props) {
   }
 
   const prev = () => setCurrent((c) => (c - 1 + photoIds.length) % photoIds.length);
+  const label = photoLabel(photoIds[current]);
   const next = () => setCurrent((c) => (c + 1) % photoIds.length);
 
   return (
@@ -32,13 +34,19 @@ export function ImageGallery({ photoIds, alt }: Props) {
       <div className="relative rounded-2xl overflow-hidden border border-gray-200 shadow-lg h-[480px]">
         <Image
           src={normalUrl(photoIds[current])}
-          alt={`${alt} — zdjęcie ${current + 1}`}
+          alt={`${alt} — ${label ?? "zdjęcie"} ${current + 1} z ${photoIds.length}`}
           fill
           className="object-cover"
           priority
           sizes="(max-width: 1024px) 100vw, 66vw"
         />
         <div className="absolute inset-0 bg-gradient-to-br from-brand-navy/20 via-transparent to-brand-navy/10 pointer-events-none" />
+
+        {label && (
+          <span className="absolute top-3 left-3 right-3 sm:right-auto z-10 rounded-lg bg-brand-dark-navy px-3 py-1.5 text-sm font-semibold text-white">
+            {label}
+          </span>
+        )}
 
         {photoIds.length > 1 && (
           <>

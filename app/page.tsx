@@ -29,7 +29,7 @@ const localBusinessSchema = {
   alternateName: [COMPANY.shortName, "marzdom.pl", "PRYZMAT Nieruchomości"],
   foundingDate: String(COMPANY.foundingYear),
   description: `Rodzinne biuro nieruchomości z ${COMPANY.yearsActive}-letnim doświadczeniem w Barczewie i Olsztynie. Sprzedaż, wynajem i zarządzanie nieruchomościami.`,
-  image: `${COMPANY.website}/opengraph-image`,
+  image: `${COMPANY.website}/images/siedziba-pryzmat-barczewko.webp`,
   logo: `${COMPANY.website}/logo.png`,
   address: {
     "@type": "PostalAddress",

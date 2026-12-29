@@ -81,7 +81,7 @@ export default function OfertyPage() {
     <div className="min-h-screen bg-gray-50">
 
       {/* Page header */}
-      {/* Bez zdjęcia: nakładka i tak kryła 90% obrazu z Unsplash, a był on elementem LCP
+      {/* Bez zdjęcia: nakładka i tak kryła 90% obrazu ze stocka, a był on elementem LCP
           (raport SEO T8). Granatowe tło + gradient wyglądają tak samo. */}
       <div className="relative overflow-hidden py-14 lg:py-20 bg-brand-navy">
         <div className="absolute inset-0 bg-brand-dark-navy/90" />

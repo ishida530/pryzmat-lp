@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { sql, sqlCached } from "./neon";
 import type { Offer } from "@/components/sections/OffersClient";
+import { asariImageUrl, asariThumbnailUrl, coverPhotoId } from "./photo-kinds";
 import { cleanListingText, replaceOldDomains } from "./listing-text";
 import { normalizeOfferTitle, toW3CDate } from "./offer-seo";
 
@@ -57,6 +58,8 @@ export type Listing = Offer & {
 };
 
 function toOffer(row: DbListing): Listing {
+  // Wizualizacja nie może udawać zdjęcia działki na karcie i w podglądzie linku.
+  const cover = coverPhotoId(row.all_photo_ids ?? []);
   return {
     id:             row.id,
     slug:           row.slug,
@@ -77,8 +80,8 @@ function toOffer(row: DbListing): Listing {
     bathrooms:      row.bathrooms     ?? undefined,
     floor:          row.floor         ?? undefined,
     totalFloors:    row.total_floors  ?? undefined,
-    imageUrl:       row.image_url     ?? undefined,
-    thumbnailUrl:   row.thumbnail_url ?? undefined,
+    imageUrl:       cover ? asariImageUrl(cover) : row.image_url ?? undefined,
+    thumbnailUrl:   cover ? asariThumbnailUrl(cover) : row.thumbnail_url ?? undefined,
     allPhotoIds:    row.all_photo_ids ?? [],
     geoLat:         row.geo_lat       != null ? Number(row.geo_lat) : undefined,
     geoLng:         row.geo_lng       != null ? Number(row.geo_lng) : undefined,

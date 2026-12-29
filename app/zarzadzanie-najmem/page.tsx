@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { createMetadata } from "@/lib/seo";
-import { BgImage } from "@/components/ui/BgImage";
 import Link from "next/link";
 import {
   CheckCircle2,
@@ -104,16 +103,8 @@ export default function ZarzadzanieNajmemPage() {
       />
 
       {/* Hero */}
-      {/* REPLACE src with actual apartment/property photo */}
       <section className="relative overflow-hidden py-20 lg:py-28">
-        <BgImage
-          src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1920&q=80"
-          alt="Zarządzanie najmem nieruchomości Barczewo i Olsztyn"
-          className="object-cover object-center"
-          quality={50}
-          priority
-        />
-        <div className="absolute inset-0 bg-brand-dark-navy/90" />
+        <div className="absolute inset-0 bg-brand-dark-navy" />
         <div
           className="absolute inset-0 pointer-events-none"
           style={{

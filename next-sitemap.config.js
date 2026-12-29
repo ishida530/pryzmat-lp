@@ -25,6 +25,8 @@ module.exports = {
     // Oferty są tylko w sitemap-oferty.xml (generowanej z bazy), bez duplikatów w sitemap-0.xml.
     "/oferty/*",
     "/llms.txt",
+    "/icon.png",
+    "/apple-icon.png",
     // Obrazki podglądu linków to nie strony — nie mają być w mapie.
     "/opengraph-image",
     "/*/opengraph-image",

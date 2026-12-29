@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState, useEffect } from "react";
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -288,6 +289,17 @@ export function ContactPageForm() {
             </div>
           </div>
         </div>
+
+        <figure className="rounded-2xl overflow-hidden border border-gray-100 shadow-sm bg-white">
+          <Image
+            src="/images/siedziba-pryzmat-barczewko.webp"
+            alt="Drewniany dom z ogrodem w Barczewku, siedziba biura PRYZMAT"
+            width={640}
+            height={480}
+            className="w-full h-auto"
+          />
+          <figcaption className="px-4 py-3 text-sm text-gray-600">Tu pracujemy: {COMPANY.address.street}</figcaption>
+        </figure>
 
         {/* Office map — OpenStreetMap embed */}
         <div className="rounded-2xl overflow-hidden border border-gray-100 shadow-sm">

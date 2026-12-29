@@ -58,7 +58,7 @@ export function About() {
           >
             <Image
               src="/images/pryzmat-miejsce.webp"
-              alt="Biuro Nieruchomości PRYZMAT — Barczewo"
+              alt="Drewniany dom z ogrodem w Barczewku, siedziba biura PRYZMAT"
               fill
               className="object-cover"
               sizes="(max-width: 1024px) 100vw, 50vw"

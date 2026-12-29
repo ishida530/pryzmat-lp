@@ -2,6 +2,7 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import type { Offer } from "@/components/sections/OffersClient";
 import { pickPlot } from "./plot-params";
+import { asariImageUrl, asariThumbnailUrl } from "./photo-kinds";
 import { cleanListingText, replaceOldDomains, stripHtml } from "./listing-text";
 
 const BASE_URL = "https://api.asari.pro/site";
@@ -191,13 +192,7 @@ const FEATURE_LABELS: Record<string, string> = {
 // Image URL helpers
 // ---------------------------------------------------------------------------
 
-export function asariImageUrl(imageId: number): string {
-  return `https://img.asariweb.pl/normal/${imageId}`;
-}
-
-export function asariThumbnailUrl(imageId: number): string {
-  return `https://img.asariweb.pl/thumbnail/${imageId}`;
-}
+export { asariImageUrl, asariThumbnailUrl };
 
 // Koniec akapitu, punktu listy i <br> to nowa linia — strona oferty wyświetla ją (whitespace-pre-line).
 // Bez tego sąsiednie linie sklejały się w jedno słowo ("35 m szerokość75 m długość").

@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { BgImage } from "@/components/ui/BgImage";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -53,17 +52,8 @@ export function Hero() {
 
   return (
     <section className="relative overflow-hidden" aria-labelledby="hero-heading">
-      {/* Full-width background property photo — REPLACE with actual local property photo */}
-      <BgImage
-          src="https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=1920&q=80"
-          alt="Nieruchomości w Olsztynie i okolicach"
-          className="object-cover object-center"
-          quality={70}
-          priority
-        />
-
-      {/* Gradient overlay: dark on left for text, fades right */}
-      <div className="absolute inset-0 bg-gradient-to-r from-brand-dark-navy/95 via-brand-dark-navy/85 to-brand-navy/70" />
+      {/* Bez zdjęcia, dopóki biuro nie zrobi własnego: stockowa willa z palmami wprowadzała w błąd. */}
+      <div className="absolute inset-0 bg-brand-dark-navy" />
 
       {/* Subtle blue glow accent on left */}
       <div
@@ -82,7 +72,7 @@ export function Hero() {
 
             {/* Badge */}
             <div
-              className="inline-flex items-center gap-2 border border-brand-red/40 bg-brand-red/10 text-brand-red px-4 py-1.5 rounded-full text-[11px] font-bold tracking-widest uppercase animate-fade-up"
+              className="inline-flex items-center gap-2 border border-red-200/40 bg-brand-dark-navy/60 text-red-200 px-4 py-1.5 rounded-full text-[11px] font-bold tracking-widest uppercase animate-fade-up"
               style={{ animationDelay: "0ms" }}
             >
               BARCZEWO · OLSZTYN · WARMIA
