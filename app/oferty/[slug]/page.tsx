@@ -23,6 +23,8 @@ import { getAllPosts } from "@/lib/blog";
 import { ImageGallery } from "@/components/sections/ImageGallery";
 import { ListingMap } from "@/components/sections/ListingMap";
 import { AgentCard } from "@/components/sections/AgentCard";
+import { ShareOffer } from "@/components/sections/ShareOffer";
+import { canShare, offerShareText } from "@/lib/share";
 
 // ISR: strona z cache, odświeżana od razu po /api/sync (revalidateTag "listings"), awaryjnie co 6 h
 // (= LISTINGS_REVALIDATE w lib/db.ts).
@@ -319,7 +321,7 @@ async function ListingDetailContent({ offer }: { offer: Listing }) {
               </div>
 
               {/* Price */}
-              <div className="bg-gradient-to-r from-brand-navy/5 to-brand-blue/5 rounded-xl p-6 mb-8 border border-brand-navy/10">
+              <div className="bg-gradient-to-r from-brand-navy/5 to-brand-blue/5 rounded-xl p-6 mb-4 border border-brand-navy/10">
                 <p className="text-gray-600 text-sm font-medium mb-2">
                   {offer.purpose === "sprzedaz" ? "Cena" : "Czynsz miesięczny"}
                 </p>
@@ -341,6 +343,12 @@ async function ListingDetailContent({ offer }: { offer: Listing }) {
                   </p>
                 )}
               </div>
+
+              {canShare(offer.status) ? (
+                <ShareOffer slug={offer.slug} title={offer.title} text={offerShareText(offer)} />
+              ) : (
+                <div className="mb-8" />
+              )}
 
               {/* Metrics */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8 pb-8 border-b border-gray-100">

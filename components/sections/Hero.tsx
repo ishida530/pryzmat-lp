@@ -9,6 +9,7 @@ import { CheckCircle2 } from "lucide-react";
 import { leadFormSchema, type LeadFormData } from "@/lib/schemas";
 import { COMPANY } from "@/lib/constants";
 import { trackEvent } from "@/lib/analytics";
+import { entryChannel } from "@/lib/entry-channel";
 
 // FAZA 3: This card will be replaced by AI chatbot widget
 
@@ -34,7 +35,7 @@ export function Hero() {
       const res = await fetch("/api/kontakt", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, source: "hero_lead", elapsedMs: Date.now() - mountedAt.current }),
+        body: JSON.stringify({ ...data, source: "hero_lead", kanal: entryChannel(), elapsedMs: Date.now() - mountedAt.current }),
       });
       if (res.ok) {
         trackEvent("Formularz kontaktowy wysłany", { formularz: "hero_lead" });
@@ -307,7 +308,7 @@ export function Hero() {
                     <p className="text-center text-gray-400 text-[11px] mt-4 leading-relaxed">
                       {COMPANY.callbackPromise} Bez zobowiązań.<br />
                       Administratorem danych jest {COMPANY.legal.fullName}.{" "}
-                      <a href="/rodo" className="underline hover:text-gray-600">Klauzula RODO</a>
+                      <Link href="/rodo" className="underline hover:text-gray-600">Klauzula RODO</Link>
                     </p>
                   </>
                 )}

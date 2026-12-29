@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { createMetadata } from "@/lib/seo";
 import { COMPANY } from "@/lib/constants";
@@ -73,6 +74,13 @@ const sections = [
             Możesz wnieść sprzeciw (pkt 6).
           </li>
           <li>
+            <strong>Ocena skuteczności kanałów</strong>, z których klienci
+            trafiają na stronę (np. Facebook, Google, ulotka) — na podstawie
+            art. 6 ust. 1 lit. f RODO (prawnie uzasadniony interes
+            administratora w ocenie własnych działań informacyjnych). Bez
+            plików cookies i bez profilowania. Możesz wnieść sprzeciw (pkt 6).
+          </li>
+          <li>
             <strong>Marketing własnych usług</strong> — na podstawie art. 6 ust.
             1 lit. f RODO (prawnie uzasadniony interes), wyłącznie wobec
             dotychczasowych klientów, lub na podstawie udzielonej zgody (lit. a
@@ -107,6 +115,12 @@ const sections = [
           działki (miejscowość, numer), identyfikator działki z rejestru GUGiK,
           to, co planujesz zrobić z działką, uwagi oraz informację, czy
           wyrażasz zgodę marketingową.
+        </p>
+        <p className="mt-3">
+          Do zgłoszenia dopisujemy ogólne źródło wejścia na stronę (np.
+          „Facebook”, „Google”, „ulotka” albo „nieustalone”). To samo źródło
+          zapisujemy przy kliknięciu numeru telefonu lub WhatsApp — bez danych
+          osobowych.
         </p>
         <p className="mt-3">
           W ramach realizacji umowy pośrednictwa możemy przetwarzać dodatkowo:
@@ -158,7 +172,12 @@ const sections = [
           <li>
             Dane z formularzy kontaktowych — 12 miesięcy od wysłania
             zgłoszenia, chyba że doszło do zawarcia umowy. Po tym terminie
-            zgłoszenie jest automatycznie usuwane z naszej bazy.
+            zgłoszenie, razem z zapisanym źródłem wejścia, jest automatycznie
+            usuwane z naszej bazy.
+          </li>
+          <li>
+            Zapisy kliknięć telefonu i WhatsApp (bez danych osobowych) — 24
+            miesiące.
           </li>
           <li>
             Dane związane z umową pośrednictwa — przez okres trwania umowy oraz
@@ -305,12 +324,12 @@ export default function RodoPage() {
             <p className="text-sm text-gray-600">
               Szczegółowe informacje o plikach cookies i zasadach korzystania ze
               strony znajdziesz w naszej{" "}
-              <a
+              <Link
                 href="/polityka-prywatnosci"
                 className="text-brand-blue font-semibold hover:underline"
               >
                 Polityce prywatności
-              </a>
+              </Link>
               .
             </p>
           </div>

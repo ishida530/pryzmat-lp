@@ -1,5 +1,6 @@
 import { sql } from "@/lib/neon";
 import { COMPANY } from "@/lib/constants";
+import { CHANNEL_LABEL, UNKNOWN_CHANNEL, normalizeChannel, type Channel } from "@/lib/traffic-source";
 import { escapeHtml } from "./escape";
 import { INTENT_LABEL, PRIORITY_LABEL, type Intent, type Priority } from "./rules";
 import { signLeadId } from "./token";
@@ -16,13 +17,14 @@ import {
   paragraph,
   phoneDigits,
   section,
+  small,
   textFooter,
 } from "@/lib/email/layout";
 import { generalPlansReminder, type GeneralPlansReminder } from "@/lib/geo/plany-ogolne";
 
 // Codzienny mail kontrolny dla biura (cron /api/cron/zgloszenia):
 // - GORĄCE i CIEPŁE zgłoszenia z ostatnich 7 dni bez kliknięcia „Kontakt nawiązany”,
-// - w poniedziałki podsumowanie minionego tygodnia (pilność, czas reakcji, kliknięcia tel/WhatsApp)
+// - w poniedziałki podsumowanie minionego tygodnia (pilność, czas reakcji, kliknięcia tel/WhatsApp, źródła wejść)
 //   oraz przypomnienie o przeglądzie tabeli planów ogólnych (Paszport działki), gdy jest starsza niż 90 dni.
 
 export interface PendingLead {
@@ -36,11 +38,21 @@ export interface PendingLead {
   property_type: string | null;
 }
 
+export interface ChannelStat {
+  channel: Channel;
+  leads: number; // bez spamu
+  hot: number;
+  warm: number;
+  tel: number;
+  whatsapp: number;
+}
+
 export interface WeeklyStats {
   byPriority: Record<Priority, number>;
   contacted: number; // zgłoszenia (bez spamu) z kliknięciem „Kontakt nawiązany”
   medianReactionMin: number | null;
   clicks: { tel: number; whatsapp: number; formularz: number };
+  channels: ChannelStat[]; // tylko kanały z ruchem, od największej liczby zgłoszeń
   plansReminder: GeneralPlansReminder | null; // null = tabela planów ogólnych aktualna
 }
 
@@ -56,8 +68,36 @@ export async function pendingHotLeads(): Promise<PendingLead[]> {
   `) as PendingLead[];
 }
 
+// Wiersze z bazy → źródła. Wartości spoza listy (stare wpisy, brak pola) trafiają do „Nieustalone”.
+export function channelStats(
+  leadRows: { kanal: string | null; priority: string; n: number }[],
+  clickRows: { type: string; source: string | null; n: number }[]
+): ChannelStat[] {
+  const stats = new Map<Channel, ChannelStat>();
+  const at = (value: string | null) => {
+    const channel = normalizeChannel(value);
+    const stat = stats.get(channel) ?? { channel, leads: 0, hot: 0, warm: 0, tel: 0, whatsapp: 0 };
+    stats.set(channel, stat);
+    return stat;
+  };
+  for (const { kanal, priority, n } of leadRows) {
+    if (priority === "spam") continue;
+    const stat = at(kanal);
+    stat.leads += n;
+    if (priority === "goracy") stat.hot += n;
+    if (priority === "cieply") stat.warm += n;
+  }
+  for (const { type, source, n } of clickRows) {
+    if (type === "tel" || type === "whatsapp") at(source)[type] += n; // „formularz” ma w source nazwę formularza
+  }
+  const unknownLast = (s: ChannelStat) => (s.channel === UNKNOWN_CHANNEL ? 1 : 0);
+  return Array.from(stats.values()).sort(
+    (a, b) => unknownLast(a) - unknownLast(b) || b.leads - a.leads || b.tel + b.whatsapp - (a.tel + a.whatsapp)
+  );
+}
+
 export async function weeklyStats(): Promise<WeeklyStats> {
-  const [priorities, reaction, clicks] = await Promise.all([
+  const [priorities, reaction, clicks, channelLeads] = await Promise.all([
     sql`
       select priority, count(*)::int as n from leads
       where created_at > now() - interval '7 days'
@@ -72,9 +112,14 @@ export async function weeklyStats(): Promise<WeeklyStats> {
         and contacted_at is not null
     `,
     sql`
-      select type, count(*)::int as n from contact_events
+      select type, source, count(*)::int as n from contact_events
       where created_at > now() - interval '7 days'
-      group by type
+      group by type, source
+    `,
+    sql`
+      select payload->>'kanal' as kanal, priority, count(*)::int as n from leads
+      where created_at > now() - interval '7 days' and priority <> 'spam'
+      group by 1, 2
     `,
   ]);
 
@@ -85,14 +130,16 @@ export async function weeklyStats(): Promise<WeeklyStats> {
   const r = (reaction[0] ?? {}) as { contacted?: number; median_min?: number | string | null };
   const median = r.median_min === null || r.median_min === undefined ? null : Math.round(Number(r.median_min));
   const clickCounts = { tel: 0, whatsapp: 0, formularz: 0 };
-  for (const row of clicks as { type: string; n: number }[]) {
-    if (row.type in clickCounts) clickCounts[row.type as keyof typeof clickCounts] = row.n;
+  const clickRows = clicks as { type: string; source: string | null; n: number }[];
+  for (const row of clickRows) {
+    if (row.type in clickCounts) clickCounts[row.type as keyof typeof clickCounts] += row.n;
   }
   return {
     byPriority,
     contacted: r.contacted ?? 0,
     medianReactionMin: median,
     clicks: clickCounts,
+    channels: channelStats(channelLeads as { kanal: string | null; priority: string; n: number }[], clickRows),
     plansReminder: generalPlansReminder(),
   };
 }
@@ -154,6 +201,33 @@ function plansReminderHtml(p: GeneralPlansReminder): string {
   );
 }
 
+const CHANNELS_TITLE = "Skąd przyszli klienci (7 dni, bez spamu)";
+const FEW_LEADS = 20; // poniżej tylu zgłoszeń różnice między źródłami to przypadek
+const FEW_LEADS_NOTE = "Mało danych: to informacja, nie wniosek.";
+const NO_CHANNELS = "Brak zgłoszeń i kliknięć.";
+const fewLeads = (channels: ChannelStat[]) => channels.reduce((sum, c) => sum + c.leads, 0) < FEW_LEADS;
+
+const channelValue = (c: ChannelStat) =>
+  `zgłoszenia ${c.leads} (gorące ${c.hot}, ciepłe ${c.warm}); kliknięcia: telefon ${c.tel}, WhatsApp ${c.whatsapp}`;
+
+function channelsText(channels: ChannelStat[]): string[] {
+  return [
+    CHANNELS_TITLE.toUpperCase(),
+    "",
+    ...(channels.length ? channels.map((c) => `- ${CHANNEL_LABEL[c.channel]}: ${channelValue(c)}`) : [NO_CHANNELS]),
+    ...(fewLeads(channels) ? [FEW_LEADS_NOTE] : []),
+  ];
+}
+
+function channelsHtml(channels: ChannelStat[]): string {
+  return section(
+    CHANNELS_TITLE,
+    (channels.length
+      ? dataTable(channels.map((c) => ({ label: CHANNEL_LABEL[c.channel], valueHtml: escapeHtml(channelValue(c)) })))
+      : paragraph(NO_CHANNELS, "margin:0;font-size:15px;")) + (fewLeads(channels) ? small(FEW_LEADS_NOTE) : "")
+  );
+}
+
 const REPORT_NOTE = `Raport automatyczny z ${SITE_LABEL} (codziennie rano).`;
 const NO_REACTION_DATA = "brak danych (nikt nie kliknął „Kontakt nawiązany”)";
 
@@ -187,6 +261,7 @@ export function reportText(pending: PendingLead[], weekly: WeeklyStats | null): 
       `Mediana czasu reakcji: ${weekly.medianReactionMin === null ? NO_REACTION_DATA : duration(weekly.medianReactionMin)}`,
       `Kliknięcia na stronie: telefon ${weekly.clicks.tel}, WhatsApp ${weekly.clicks.whatsapp}; wysłane formularze ${weekly.clicks.formularz}`
     );
+    lines.push("", "", ...channelsText(weekly.channels));
     if (weekly.plansReminder) lines.push("", "", ...plansReminderText(weekly.plansReminder));
   }
   lines.push("", REPORT_NOTE, "", textFooter());
@@ -242,7 +317,7 @@ export function reportHtml(pending: PendingLead[], weekly: WeeklyStats | null): 
               ["Wysłane formularze", String(weekly.clicks.formularz)],
             ].map(([label, value]) => ({ label, valueHtml: escapeHtml(value) }))
           )
-      ) + (weekly.plansReminder ? plansReminderHtml(weekly.plansReminder) : "")
+      ) + channelsHtml(weekly.channels) + (weekly.plansReminder ? plansReminderHtml(weekly.plansReminder) : "")
     : "";
 
   const title = pending.length ? "Zgłoszenia czekają na kontakt" : "Podsumowanie tygodnia";

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -8,6 +9,7 @@ import { Phone, Mail, MapPin, Clock, CheckCircle2, MessageSquare } from "lucide-
 import { contactFormSchema, type ContactFormData } from "@/lib/schemas";
 import { COMPANY } from "@/lib/constants";
 import { trackEvent } from "@/lib/analytics";
+import { entryChannel } from "@/lib/entry-channel";
 
 // FAZA 3: Add AI chat button near the contact form
 
@@ -70,7 +72,7 @@ export function ContactPageForm() {
       const res = await fetch("/api/kontakt", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, source: "contact_page", elapsedMs: Date.now() - mountedAt.current, ofertaId: searchParams.get("id") ?? undefined }),
+        body: JSON.stringify({ ...data, source: "contact_page", kanal: entryChannel(), elapsedMs: Date.now() - mountedAt.current, ofertaId: searchParams.get("id") ?? undefined }),
       });
       if (res.ok) {
         trackEvent("Formularz kontaktowy wysłany", { formularz: "contact_page", cel: data.szukasz });
@@ -225,7 +227,7 @@ export function ContactPageForm() {
 
             <p className="text-gray-400 text-xs text-center">
               Dane są przetwarzane zgodnie z{" "}
-              <a href="/rodo" className="underline hover:text-gray-600">klauzulą informacyjną RODO</a>.
+              <Link href="/rodo" className="underline hover:text-gray-600">klauzulą informacyjną RODO</Link>.
             </p>
           </form>
         )}

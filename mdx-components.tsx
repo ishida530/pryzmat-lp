@@ -1,4 +1,5 @@
 import type { ComponentPropsWithoutRef } from "react";
+import Link from "next/link";
 import { PoradnikCTA } from "@/components/blog/PoradnikCTA";
 import { PoradnikAuthorBio } from "@/components/blog/PoradnikAuthorBio";
 
@@ -15,9 +16,13 @@ export const mdxComponents = {
   ul: (props: ComponentPropsWithoutRef<"ul">) => (
     <ul className="list-disc pl-5 space-y-2 mb-5 text-gray-700 leading-relaxed" {...props} />
   ),
-  a: (props: ComponentPropsWithoutRef<"a">) => (
-    <a className="text-brand-blue hover:underline" {...props} />
-  ),
+  // Linki wewnętrzne przez <Link>: pełne przeładowanie strony gubi źródło wejścia (lib/entry-channel.ts).
+  a: ({ href = "", ...props }: ComponentPropsWithoutRef<"a">) =>
+    /^\/(?!\/)/.test(href) ? (
+      <Link href={href} className="text-brand-blue hover:underline" {...props} />
+    ) : (
+      <a href={href} className="text-brand-blue hover:underline" {...props} />
+    ),
   blockquote: (props: ComponentPropsWithoutRef<"blockquote">) => (
     <blockquote className="border-l-4 border-brand-blue bg-brand-light-blue rounded-r-lg px-5 py-4 my-6 text-brand-navy italic leading-relaxed" {...props} />
   ),

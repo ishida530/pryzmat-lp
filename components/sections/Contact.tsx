@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,6 +9,7 @@ import { contactFormSchema, type ContactFormData } from "@/lib/schemas";
 import { COMPANY } from "@/lib/constants";
 import { useInView } from "@/hooks/useInView";
 import { trackEvent } from "@/lib/analytics";
+import { entryChannel } from "@/lib/entry-channel";
 
 // FAZA 3: Add AI chat button here
 
@@ -34,7 +36,7 @@ export function Contact() {
       const res = await fetch("/api/kontakt", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, source: "contact_section", elapsedMs: Date.now() - mountedAt.current }),
+        body: JSON.stringify({ ...data, source: "contact_section", kanal: entryChannel(), elapsedMs: Date.now() - mountedAt.current }),
       });
       if (res.ok) {
         trackEvent("Formularz kontaktowy wysłany", { formularz: "contact_section", cel: data.szukasz });
@@ -211,9 +213,9 @@ export function Contact() {
 
                 <p className="text-gray-400 text-xs text-center">
                   * Pola wymagane. Dane są przetwarzane zgodnie z{" "}
-                  <a href="/rodo" className="underline hover:text-gray-600">
+                  <Link href="/rodo" className="underline hover:text-gray-600">
                     klauzulą informacyjną RODO
-                  </a>
+                  </Link>
                   .
                 </p>
               </form>

@@ -12,6 +12,7 @@ import { hashIp, signLeadId } from "@/lib/leads/token";
 import { insertLead, recentLeadsFromIp, updateLeadDelivery } from "@/lib/leads/store";
 import { smtpFrom, smtpTransport } from "@/lib/leads/mailer";
 import { cardHtml, cardSubject, cardText } from "@/lib/leads/emails";
+import { normalizeChannel } from "@/lib/traffic-source";
 import { parcelConfirmation } from "@/lib/leads/client-emails";
 import { lookupParcel } from "@/lib/geo/uldk";
 import { lookupMpzp } from "@/lib/geo/mpzp";
@@ -95,6 +96,7 @@ export async function POST(request: NextRequest) {
       zgodaMarketing: data.zgodaMarketing ? "tak" : "",
       dzialkaId: result.parcel?.id ?? "",
       source: "paszport",
+      kanal: normalizeChannel(raw.kanal),
     };
     for (const k of Object.keys(payload)) if (!payload[k]) delete payload[k];
 
